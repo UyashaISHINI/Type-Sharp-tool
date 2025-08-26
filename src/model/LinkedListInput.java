@@ -3,7 +3,6 @@ package model;
 public class LinkedListInput {
     private CharNode head, tail;
 
-    //added char uing linkedList
     public void addChar(char c) {
         CharNode newNode = new CharNode(c);
         if (head == null) head = tail = newNode;
