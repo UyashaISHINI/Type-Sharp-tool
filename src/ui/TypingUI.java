@@ -70,32 +70,32 @@ public class TypingUI extends javax.swing.JFrame {
         // Sample texts
         levelTexts = new HashMap<>();
         levelTexts.put("Default", Arrays.asList(
-                "This is a placement test sample one.",
-                "Typing test round two is ready.",
-                "Practice typing quickly with accuracy.",
-                "Fourth placement round text is here.",
-                "Last default test for placement."
+                "The flowers bloom in the garden.",
+                "The rain falls gently on the roof.",
+                "He likes to garden in his free time.",
+                "They often have game nights with their friends.",
+                "The statue is a symbol of freedom and democracy."
         ));
         levelTexts.put("Beginner", Arrays.asList(
-                "The cat sat on the mat.",
-                "Dogs love to play outside.",
-                "Simple words for beginner typing.",
-                "Short and easy practice sentences.",
-                "Typing is fun and useful."
+                "They can accelerate from 0 to 60 miles per hour in just a few seconds.",
+                "It has three volcanic cones: Kibo, Mawenzi, and Shira.",
+                "They are also known for their bright, iridescent feathers.",
+                "They also lay the largest eggs of any bird species.",
+                "Its thick atmosphere traps heat in a runaway greenhouse effect."
         ));
         levelTexts.put("Intermediate", Arrays.asList(
-                "Typing skills improve with consistent practice.",
-                "Intermediate level requires more accuracy.",
-                "Words per minute should steadily increase.",
-                "Typing longer sentences can be challenging.",
-                "Focus on both speed and accuracy now."
+               "Honeybees play a vital role in pollinating flowers and crops, which is essential for food production.",
+                "Water covers about 71% of the Earth's surface, with most of this water found in the oceans.",
+                "Oceans are home to a vast array of marine life and play a critical role in regulating the planet's climate.",
+                "They also provide resources and livelihoods for millions of people.",
+                "A group of dolphins is called a pod."
         ));
         levelTexts.put("Advanced", Arrays.asList(
-                "Pro level typing involves long complex sentences.",
-                "Accuracy above ninety percent is required here.",
-                "Advanced typing prepares you for coding tasks.",
-                "Fast and accurate typing is a powerful skill.",
-                "Practice consistently to achieve mastery."
+                "Max is an energetic dog who loves to play fetch in the park. He runs fast and always brings the ball back with a wagging tail.",
+                "Elephants have excellent memories. They can remember the locations of water sources even after many years.",
+                "The Amazon Rainforest is vast. It covers over 2.1 million square miles and produces about 20% of the world's oxygen.",
+                "Approximately 30% of the Earth's land surface is covered by forests. These forests are vital for absorbing carbon dioxide.",
+                "Eagles cannot swim, but they are excellent fliers. They can soar at altitudes of up to 10,000 feet and reach speeds of 100 miles per hour."   
         ));
 
         // Actions
