@@ -118,6 +118,10 @@ public class TypingUI extends javax.swing.JFrame {
         referenceArea.setText(currentReference);
         inputArea.setText("");
         startTime = System.currentTimeMillis();
+        
+        // Enable Finish button and disable Start button
+        finishBtn.setEnabled(true);
+        startBtn.setEnabled(false);
     }
 
    
@@ -158,6 +162,10 @@ public class TypingUI extends javax.swing.JFrame {
     ));
 
     roundCount++;
+    
+    // Disable Finish button and enable Start button after round ends
+    finishBtn.setEnabled(false);
+    startBtn.setEnabled(true);
 
     // Placement test logic
     if (currentLevel.equals("Default") && roundCount == 5) {
