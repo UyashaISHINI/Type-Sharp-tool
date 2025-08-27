@@ -1,25 +1,24 @@
 package model;
 
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SessionHistory {
-   private Queue<String> history;
-    private int maxSize;
 
-    public SessionHistory(int maxSize) {
-        this.maxSize = maxSize;
-        this.history = new LinkedList<>();
+    private List<String> sessions;
+    private int maxSessions;
+
+    public SessionHistory(int maxSessions) {
+        this.maxSessions = maxSessions;
+        sessions = new ArrayList<>();
     }
 
     public void addSession(String result) {
-        if (history.size() == maxSize) {
-            history.poll(); // remove oldest
-        }
-        history.add(result);
+        if (sessions.size() >= maxSessions) sessions.remove(0);
+        sessions.add(result);
     }
 
-    public Queue<String> getHistory() {
-        return history;
-    } 
+    public List<String> getHistory() { return new ArrayList<>(sessions); }
+
+    public boolean isFull() { return sessions.size() >= maxSessions; }
 }
