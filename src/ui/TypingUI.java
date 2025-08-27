@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -39,7 +40,7 @@ public class TypingUI extends javax.swing.JFrame {
         referenceArea = new JTextArea(4, 40);
         referenceArea.setEditable(false);
         inputArea = new JTextArea(4, 40);
-        resultArea = new JTextArea(6, 40);
+        resultArea = new JTextArea(8,40);
         resultArea.setEditable(false);
 
         // Buttons
@@ -119,73 +120,82 @@ public class TypingUI extends javax.swing.JFrame {
         startTime = System.currentTimeMillis();
     }
 
+   
     private void finishRound() {
-        String typedText = inputArea.getText().trim();
-        long elapsed = (System.currentTimeMillis() - startTime) / 1000;
-        double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
-        double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
+    String typedText = inputArea.getText().trim();
+    long elapsed = (System.currentTimeMillis() - startTime) / 1000;
+    double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
+    double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
 
-        if (currentLevel.equals("Default")) {
-            placementAccuracies.add(acc);
-        } else {
-            levelAccuracies.add(acc);
-        }
-
-        resultArea.append(String.format(
-                "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f\n",
-                roundCount + 1, currentLevel, acc, wpm
-        ));
-
-        roundCount++;
-
-        if (currentLevel.equals("Default") && roundCount == 5) {
-            double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
-            String level = TypingLogic.assignLevel(avg);
-            JOptionPane.showMessageDialog(this, "Placement Complete! Assigned: " + level);
-
-            if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
-            if (level.equals("Intermediate")) {
-                beginnerBtn.setEnabled(true);
-                intermediateBtn.setEnabled(true);
-            }
-            if (level.equals("Advanced")) {
-                beginnerBtn.setEnabled(true);
-                intermediateBtn.setEnabled(true);
-                advancedBtn.setEnabled(true);
-            }
-            roundCount = 0;
-        }
-
-        if (!currentLevel.equals("Default") && roundCount == 5) {
-            double avg = TypingLogic.calculateAverageAccuracy(levelAccuracies);
-            if (currentLevel.equals("Beginner") && avg >= 70.0) {
-                intermediateBtn.setEnabled(true);
-                JOptionPane.showMessageDialog(this, "Unlocked Intermediate!");
-            }
-            if (currentLevel.equals("Intermediate") && avg >= 90.0) {
-                advancedBtn.setEnabled(true);
-                JOptionPane.showMessageDialog(this, "Unlocked Advanced!");
-            }
-            roundCount = 0;
-            levelAccuracies.clear();
-        }
+    if (currentLevel.equals("Default")) {
+        placementAccuracies.add(acc);
+    } else {
+        levelAccuracies.add(acc);
     }
 
-    private void selectLevel(String level) {
-        currentLevel = level;
+    // Detailed mistakes
+    Map<Character, List<Integer>> detailedMistakes = TypingLogic.getDetailedMistypedLetters(currentReference, typedText);
+    int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);
+
+    String mistakesStr;
+    if (detailedMistakes.isEmpty()) {
+        mistakesStr = "None 🎉";
+    } else {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<Character, List<Integer>> entry : detailedMistakes.entrySet()) {
+            sb.append(entry.getKey())
+              .append(" (positions: ")
+              .append(entry.getValue().toString())
+              .append("), ");
+        }
+        mistakesStr = sb.toString();
+        mistakesStr = mistakesStr.substring(0, mistakesStr.length() - 2); // remove last comma
+    }
+
+    resultArea.append(String.format(
+        "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped Characters=%d, Mistyped Letters: %s\n",
+        roundCount + 1, currentLevel, acc, wpm, totalMistakes, mistakesStr
+    ));
+
+    roundCount++;
+
+    // Placement test logic
+    if (currentLevel.equals("Default") && roundCount == 5) {
+        double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
+        String level = TypingLogic.assignLevel(avg);
+        JOptionPane.showMessageDialog(this, "Placement Complete! Assigned: " + level);
+
+        if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
+        if (level.equals("Intermediate")) {
+            beginnerBtn.setEnabled(true);
+            intermediateBtn.setEnabled(true);
+        }
+        if (level.equals("Advanced")) {
+            beginnerBtn.setEnabled(true);
+            intermediateBtn.setEnabled(true);
+            advancedBtn.setEnabled(true);
+        }
+        roundCount = 0;
+    }
+
+    // Level progression logic
+    if (!currentLevel.equals("Default") && roundCount == 5) {
+        double avg = TypingLogic.calculateAverageAccuracy(levelAccuracies);
+        if (currentLevel.equals("Beginner") && avg >= 70.0) {
+            intermediateBtn.setEnabled(true);
+            JOptionPane.showMessageDialog(this, "Unlocked Intermediate!");
+        }
+        if (currentLevel.equals("Intermediate") && avg >= 90.0) {
+            advancedBtn.setEnabled(true);
+            JOptionPane.showMessageDialog(this, "Unlocked Advanced!");
+        }
         roundCount = 0;
         levelAccuracies.clear();
-        JOptionPane.showMessageDialog(this, "Now playing: " + level + " Level");
     }
+}
 
     
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -204,42 +214,20 @@ public class TypingUI extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(TypingUI.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(TypingUI.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(TypingUI.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(TypingUI.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new TypingUI().setVisible(true);
-            }
-        });
+     private void selectLevel(String level) {
+        currentLevel = level;
+        roundCount = 0;
+        levelAccuracies.clear();
+        JOptionPane.showMessageDialog(this, "Now playing: " + level + " Level");
     }
+
+    public static void main(String[] args) {
+        java.awt.EventQueue.invokeLater(() -> new TypingUI().setVisible(true));
+    }
+}
+    
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables
-}
+

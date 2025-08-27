@@ -1,6 +1,7 @@
 package logic;
 
-import java.util.List;
+import java.util.*;
+import java.util.Map;
 
 public class TypingLogic {
 
@@ -36,4 +37,40 @@ public class TypingLogic {
         else if (avgAccuracy >= 70.0) return "Intermediate";
         else return "Beginner";
     }
+    // Error statistics: Detailed mistyped letters with positions
+public static Map<Character, List<Integer>> getDetailedMistypedLetters(String reference, String typed) {
+    Map<Character, List<Integer>> mistakes = new HashMap<>();
+
+    int minLen = Math.min(reference.length(), typed.length());
+
+    // Compare each character
+    for (int i = 0; i < minLen; i++) {
+        char refChar = reference.charAt(i);
+        char typedChar = typed.charAt(i);
+
+        if (refChar != typedChar) {
+            mistakes.computeIfAbsent(refChar, k -> new ArrayList<>()).add(i + 1); // positions start from 1
+        }
+    }
+
+    // Count extra characters typed beyond reference
+    if (typed.length() > reference.length()) {
+        for (int i = reference.length(); i < typed.length(); i++) {
+            char extraChar = typed.charAt(i);
+            mistakes.computeIfAbsent(extraChar, k -> new ArrayList<>()).add(i + 1);
+        }
+    }
+
+    return mistakes;
+}
+
+// Count total number of mistyped characters
+public static int getTotalMistypedChars(String reference, String typed) {
+    Map<Character, List<Integer>> detailedMistakes = getDetailedMistypedLetters(reference, typed);
+    int total = 0;
+    for (List<Integer> positions : detailedMistakes.values()) {
+        total += positions.size();
+    }
+    return total;
+}
 }
