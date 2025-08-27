@@ -5,6 +5,7 @@ import model.SessionHistory;
 import logic.TypingLogic;
 import java.awt.event.*;
 import javax.swing.*;
+import java.util.Map;
 
 public class TypingUI extends javax.swing.JFrame {
 
@@ -24,6 +25,8 @@ public class TypingUI extends javax.swing.JFrame {
         referenceArea.setEditable(false);
         inputArea = new JTextArea();
         historyArea = new JTextArea();
+        historyArea.setEditable(false);
+        
         startBtn = new JButton("Start");
         endBtn = new JButton("End");
         resultLabel = new JLabel("Results: ");
@@ -36,7 +39,7 @@ public class TypingUI extends javax.swing.JFrame {
         startBtn.setBounds(20, 180, 100, 30);
         endBtn.setBounds(140, 180, 100, 30);
         resultLabel.setBounds(20, 220, 400, 30);
-        historyArea.setBounds(20, 260, 540, 80);
+        historyArea.setBounds(20, 260, 540, 100);
 
         add(referenceArea);
         add(inputArea);
@@ -61,6 +64,8 @@ public class TypingUI extends javax.swing.JFrame {
         endBtn.addActionListener(e -> {
             long endTime = System.currentTimeMillis();
             String typedText = linkedList.getText();
+            String referenceText = referenceArea.getText();
+
             double accuracy = TypingLogic.calculateAccuracy(referenceArea.getText(), typedText);
             double wpm = TypingLogic.calculateWPM(typedText.length(), endTime - startTime);
 
@@ -72,6 +77,16 @@ public class TypingUI extends javax.swing.JFrame {
             for (String r : sessionHistory.getHistory()) {
                 sb.append(r).append("\n");
             }
+            
+            Map<String, Integer> errors = TypingLogic.getErrorStats(referenceText, typedText);
+            if (!errors.isEmpty()) {
+                sb.append("\nMistakes:\n");
+                for (Map.Entry<String, Integer> entry : errors.entrySet()) {
+                    sb.append(entry.getKey()).append(" -> ")
+                      .append(entry.getValue()).append(" times\n");
+                }
+            }
+            
             historyArea.setText(sb.toString());
         });
     }
