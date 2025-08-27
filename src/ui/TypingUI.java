@@ -30,6 +30,21 @@ public class TypingUI extends javax.swing.JFrame {
     private String currentReference;
     private long startTime;
     
+         private JButton createStyledButton(String text, java.awt.Color bgColor) {
+    JButton button = new JButton(text);
+    button.setFocusPainted(false); // remove border
+    button.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
+    button.setBackground(bgColor);
+    button.setForeground(java.awt.Color.WHITE);
+    button.setBorder(new javax.swing.border.LineBorder(bgColor.darker(), 2, true)); // rounded edges
+    button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    button.setOpaque(true);
+    button.setPreferredSize(new Dimension(150, 50)); // width=150, height=50
+    button.setFont(new Font("Segoe UI", Font.BOLD, 18));
+
+    return button;
+    }
+         
     public TypingUI() {
         setTitle("Typing Practice");
         setSize(800, 600);
@@ -44,12 +59,21 @@ public class TypingUI extends javax.swing.JFrame {
         resultArea.setEditable(false);
 
         // Buttons
+        /*
         startBtn = new JButton("Start");
         finishBtn = new JButton("Finish");
         beginnerBtn = new JButton("Beginner");
         intermediateBtn = new JButton("Intermediate");
         advancedBtn = new JButton("Advanced");
+        */
+        
+        startBtn = createStyledButton("Start", new java.awt.Color(76, 175, 80));         // Green
+        finishBtn = createStyledButton("Finish", new java.awt.Color(244, 67, 54));       // Red
+        beginnerBtn = createStyledButton("Beginner", new java.awt.Color(33, 150, 243));  // Blue
+        intermediateBtn = createStyledButton("Intermediate", new java.awt.Color(255, 152, 0)); // Orange
+        advancedBtn = createStyledButton("Advanced", new java.awt.Color(156, 39, 176));  // Purple
 
+        
         // Initially disable level buttons plus finish btn
         beginnerBtn.setEnabled(false);
         intermediateBtn.setEnabled(false);
