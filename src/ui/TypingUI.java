@@ -50,10 +50,11 @@ public class TypingUI extends javax.swing.JFrame {
         intermediateBtn = new JButton("Intermediate");
         advancedBtn = new JButton("Advanced");
 
-        // Initially disable level buttons
+        // Initially disable level buttons plus finish btn
         beginnerBtn.setEnabled(false);
         intermediateBtn.setEnabled(false);
         advancedBtn.setEnabled(false);
+        finishBtn.setEnabled(false);
 
         JPanel topPanel = new JPanel();
         topPanel.add(startBtn);
@@ -105,6 +106,23 @@ public class TypingUI extends javax.swing.JFrame {
         intermediateBtn.addActionListener(e -> selectLevel("Intermediate"));
         advancedBtn.addActionListener(e -> selectLevel("Advanced"));
 
+         // Enable/Disable Finish button based on input
+        inputArea.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void updateButton() {
+                String text = inputArea.getText().trim();
+                finishBtn.setEnabled(!text.isEmpty()); // only enable if not empty
+            }
+
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { updateButton(); }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { updateButton(); }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { updateButton(); }
+        });
+ 
         setVisible(true);
     }
 
@@ -119,8 +137,8 @@ public class TypingUI extends javax.swing.JFrame {
         inputArea.setText("");
         startTime = System.currentTimeMillis();
         
-        // Enable Finish button and disable Start button
-        finishBtn.setEnabled(true);
+        // Enable Finish button and disable Start button(when not empty)
+        finishBtn.setEnabled(false);
         startBtn.setEnabled(false);
     }
 
