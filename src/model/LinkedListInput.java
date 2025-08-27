@@ -1,28 +1,34 @@
 package model;
 
 public class LinkedListInput {
-    private CharNode head, tail;
+
+    private Node head;
+
+    private static class Node {
+        char data;
+        Node next;
+        Node(char data) { this.data = data; }
+    }
 
     public void addChar(char c) {
-        CharNode newNode = new CharNode(c);
-        if (head == null) head = tail = newNode;
+        Node newNode = new Node(c);
+        if (head == null) head = newNode;
         else {
-            tail.next = newNode;
-            tail = newNode;
+            Node temp = head;
+            while (temp.next != null) temp = temp.next;
+            temp.next = newNode;
         }
     }
 
     public String getText() {
         StringBuilder sb = new StringBuilder();
-        CharNode current = head;
-        while (current != null) {
-            sb.append(current.data);
-            current = current.next;
+        Node temp = head;
+        while (temp != null) {
+            sb.append(temp.data);
+            temp = temp.next;
         }
         return sb.toString();
     }
 
-    public void clear() {
-        head = tail = null;
-    }
+    public void clear() { head = null; }
 }

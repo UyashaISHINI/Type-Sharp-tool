@@ -1,52 +1,39 @@
 package logic;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 public class TypingLogic {
-    
-    // Accuracy calculation
+
+    // Word-based accuracy
     public static double calculateAccuracy(String reference, String typed) {
+        String[] refWords = reference.trim().split("\\s+");
+        String[] typedWords = typed.trim().split("\\s+");
+
         int correct = 0;
-        int len = Math.min(reference.length(), typed.length());
+        int total = refWords.length;
 
-        for (int i = 0; i < len; i++) {
-            if (reference.charAt(i) == typed.charAt(i)) correct++;
+        for (int i = 0; i < Math.min(refWords.length, typedWords.length); i++) {
+            if (refWords[i].equals(typedWords[i])) correct++;
         }
-        return ((double) correct / reference.length()) * 100;
+        return ((double) correct / total) * 100.0;
     }
 
-    // WPM calculation
-    public static double calculateWPM(int charsTyped, long timeMillis) {
-        double minutes = timeMillis / 60000.0;
-        if (minutes <= 0) return 0;
-        return (charsTyped / 5.0) / minutes; 
+    public static double calculateWPM(int typedWords, long elapsedSeconds) {
+        if (elapsedSeconds == 0) return 0.0;
+        return typedWords / (elapsedSeconds / 60.0);
     }
 
-    // Error statistics (expected → typed)
-    public static Map<String, Integer> getErrorStats(String reference, String typed) {
-        Map<String, Integer> errors = new HashMap<>();
-        int len = Math.min(reference.length(), typed.length());
+    public static double calculateAverageAccuracy(List<Double> accuracies) {
+        if (accuracies == null || accuracies.isEmpty()) return 0.0;
+        double sum = 0.0;
+        for (double acc : accuracies) sum += acc;
+        return sum / accuracies.size();
+    }
 
-        for (int i = 0; i < len; i++) {
-            if (reference.charAt(i) != typed.charAt(i)) {
-                String key = reference.charAt(i) + "→" + typed.charAt(i);
-                errors.put(key, errors.getOrDefault(key, 0) + 1);
-            }
-        }
-
-        // Extra characters typed
-        for (int i = reference.length(); i < typed.length(); i++) {
-            String key = "extra→" + typed.charAt(i);
-            errors.put(key, errors.getOrDefault(key, 0) + 1);
-        }
-
-        // Missing characters
-        for (int i = typed.length(); i < reference.length(); i++) {
-            String key = reference.charAt(i) + "→missing";
-            errors.put(key, errors.getOrDefault(key, 0) + 1);
-        }
-
-        return errors;
+    // Level assignment after 5 rounds
+    public static String assignLevel(double avgAccuracy) {
+        if (avgAccuracy >= 90.0) return "Advanced";
+        else if (avgAccuracy >= 70.0) return "Intermediate";
+        else return "Beginner";
     }
 }

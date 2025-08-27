@@ -5,91 +5,179 @@ import model.SessionHistory;
 import logic.TypingLogic;
 import java.awt.event.*;
 import javax.swing.*;
+import java.util.List;
+import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Map;
+import java.util.HashMap;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
 
 public class TypingUI extends javax.swing.JFrame {
 
-    private JTextArea referenceArea, inputArea, historyArea;
-    private JButton startBtn, endBtn;
-    private JLabel resultLabel;
+     private JTextArea referenceArea, inputArea, resultArea;
+    private JButton startBtn, finishBtn, beginnerBtn, intermediateBtn, advancedBtn;
+
+    private Map<String, List<String>> levelTexts;
+    private List<Double> placementAccuracies = new ArrayList<>();
+    private List<Double> levelAccuracies = new ArrayList<>();
+    private int roundCount = 0;
+    private String currentLevel = "Default";
+    private String currentReference;
     private long startTime;
-    private LinkedListInput linkedList;
-    private SessionHistory sessionHistory;
     
     public TypingUI() {
-        setTitle("Typing Speed Tracker");
-        setSize(600, 400);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("Typing Practice");
+        setSize(800, 600);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
 
-        referenceArea = new JTextArea("The quick brown fox jumps over the lazy dog.");
+        // Reference + Input areas
+        referenceArea = new JTextArea(4, 40);
         referenceArea.setEditable(false);
-        inputArea = new JTextArea();
-        historyArea = new JTextArea();
-        historyArea.setEditable(false);
-        
+        inputArea = new JTextArea(4, 40);
+        resultArea = new JTextArea(6, 40);
+        resultArea.setEditable(false);
+
+        // Buttons
         startBtn = new JButton("Start");
-        endBtn = new JButton("End");
-        resultLabel = new JLabel("Results: ");
-        linkedList = new LinkedListInput();
-        sessionHistory = new SessionHistory(5);
+        finishBtn = new JButton("Finish");
+        beginnerBtn = new JButton("Beginner");
+        intermediateBtn = new JButton("Intermediate");
+        advancedBtn = new JButton("Advanced");
 
-        setLayout(null);
-        referenceArea.setBounds(20, 20, 540, 40);
-        inputArea.setBounds(20, 80, 540, 80);
-        startBtn.setBounds(20, 180, 100, 30);
-        endBtn.setBounds(140, 180, 100, 30);
-        resultLabel.setBounds(20, 220, 400, 30);
-        historyArea.setBounds(20, 260, 540, 100);
+        // Initially disable level buttons
+        beginnerBtn.setEnabled(false);
+        intermediateBtn.setEnabled(false);
+        advancedBtn.setEnabled(false);
 
-        add(referenceArea);
-        add(inputArea);
-        add(startBtn);
-        add(endBtn);
-        add(resultLabel);
-        add(historyArea);
+        JPanel topPanel = new JPanel();
+        topPanel.add(startBtn);
+        topPanel.add(finishBtn);
+        topPanel.add(beginnerBtn);
+        topPanel.add(intermediateBtn);
+        topPanel.add(advancedBtn);
 
-        // Events
-        startBtn.addActionListener(e -> {
-            inputArea.setText("");
-            linkedList.clear();
-            startTime = System.currentTimeMillis();
-        });
+        add(topPanel, BorderLayout.NORTH);
+        add(new JScrollPane(referenceArea), BorderLayout.WEST);
+        add(new JScrollPane(inputArea), BorderLayout.CENTER);
+        add(new JScrollPane(resultArea), BorderLayout.SOUTH);
 
-        inputArea.addKeyListener(new KeyAdapter() {
-            public void keyTyped(KeyEvent e) {
-                linkedList.addChar(e.getKeyChar());
-            }
-        });
+        // Sample texts
+        levelTexts = new HashMap<>();
+        levelTexts.put("Default", Arrays.asList(
+                "This is a placement test sample one.",
+                "Typing test round two is ready.",
+                "Practice typing quickly with accuracy.",
+                "Fourth placement round text is here.",
+                "Last default test for placement."
+        ));
+        levelTexts.put("Beginner", Arrays.asList(
+                "The cat sat on the mat.",
+                "Dogs love to play outside.",
+                "Simple words for beginner typing.",
+                "Short and easy practice sentences.",
+                "Typing is fun and useful."
+        ));
+        levelTexts.put("Intermediate", Arrays.asList(
+                "Typing skills improve with consistent practice.",
+                "Intermediate level requires more accuracy.",
+                "Words per minute should steadily increase.",
+                "Typing longer sentences can be challenging.",
+                "Focus on both speed and accuracy now."
+        ));
+        levelTexts.put("Advanced", Arrays.asList(
+                "Pro level typing involves long complex sentences.",
+                "Accuracy above ninety percent is required here.",
+                "Advanced typing prepares you for coding tasks.",
+                "Fast and accurate typing is a powerful skill.",
+                "Practice consistently to achieve mastery."
+        ));
 
-        endBtn.addActionListener(e -> {
-            long endTime = System.currentTimeMillis();
-            String typedText = linkedList.getText();
-            String referenceText = referenceArea.getText();
+        // Actions
+        startBtn.addActionListener(e -> startRound());
+        finishBtn.addActionListener(e -> finishRound());
+        beginnerBtn.addActionListener(e -> selectLevel("Beginner"));
+        intermediateBtn.addActionListener(e -> selectLevel("Intermediate"));
+        advancedBtn.addActionListener(e -> selectLevel("Advanced"));
 
-            double accuracy = TypingLogic.calculateAccuracy(referenceArea.getText(), typedText);
-            double wpm = TypingLogic.calculateWPM(typedText.length(), endTime - startTime);
-
-            String result = String.format("WPM: %.2f | Accuracy: %.2f%%", wpm, accuracy);
-            resultLabel.setText("Results: " + result);
-            sessionHistory.addSession(result);
-
-            StringBuilder sb = new StringBuilder();
-            for (String r : sessionHistory.getHistory()) {
-                sb.append(r).append("\n");
-            }
-            
-            Map<String, Integer> errors = TypingLogic.getErrorStats(referenceText, typedText);
-            if (!errors.isEmpty()) {
-                sb.append("\nMistakes:\n");
-                for (Map.Entry<String, Integer> entry : errors.entrySet()) {
-                    sb.append(entry.getKey()).append(" -> ")
-                      .append(entry.getValue()).append(" times\n");
-                }
-            }
-            
-            historyArea.setText(sb.toString());
-        });
+        setVisible(true);
     }
+
+    private void startRound() {
+        List<String> texts = levelTexts.get(currentLevel);
+        if (roundCount >= texts.size()) {
+            JOptionPane.showMessageDialog(this, "All tests done for " + currentLevel);
+            return;
+        }
+        currentReference = texts.get(roundCount);
+        referenceArea.setText(currentReference);
+        inputArea.setText("");
+        startTime = System.currentTimeMillis();
+    }
+
+    private void finishRound() {
+        String typedText = inputArea.getText().trim();
+        long elapsed = (System.currentTimeMillis() - startTime) / 1000;
+        double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
+        double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
+
+        if (currentLevel.equals("Default")) {
+            placementAccuracies.add(acc);
+        } else {
+            levelAccuracies.add(acc);
+        }
+
+        resultArea.append(String.format(
+                "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f\n",
+                roundCount + 1, currentLevel, acc, wpm
+        ));
+
+        roundCount++;
+
+        if (currentLevel.equals("Default") && roundCount == 5) {
+            double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
+            String level = TypingLogic.assignLevel(avg);
+            JOptionPane.showMessageDialog(this, "Placement Complete! Assigned: " + level);
+
+            if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
+            if (level.equals("Intermediate")) {
+                beginnerBtn.setEnabled(true);
+                intermediateBtn.setEnabled(true);
+            }
+            if (level.equals("Advanced")) {
+                beginnerBtn.setEnabled(true);
+                intermediateBtn.setEnabled(true);
+                advancedBtn.setEnabled(true);
+            }
+            roundCount = 0;
+        }
+
+        if (!currentLevel.equals("Default") && roundCount == 5) {
+            double avg = TypingLogic.calculateAverageAccuracy(levelAccuracies);
+            if (currentLevel.equals("Beginner") && avg >= 70.0) {
+                intermediateBtn.setEnabled(true);
+                JOptionPane.showMessageDialog(this, "Unlocked Intermediate!");
+            }
+            if (currentLevel.equals("Intermediate") && avg >= 90.0) {
+                advancedBtn.setEnabled(true);
+                JOptionPane.showMessageDialog(this, "Unlocked Advanced!");
+            }
+            roundCount = 0;
+            levelAccuracies.clear();
+        }
+    }
+
+    private void selectLevel(String level) {
+        currentLevel = level;
+        roundCount = 0;
+        levelAccuracies.clear();
+        JOptionPane.showMessageDialog(this, "Now playing: " + level + " Level");
+    }
+
     
 
     /**
