@@ -175,38 +175,41 @@ public class TypingUI extends javax.swing.JFrame {
     String typedText = inputArea.getText().trim();
     long endTime = System.currentTimeMillis(); 
     long elapsed = (endTime - startTime) / 1000;
+    // Accuracy and WPM
     double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
     double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
 
     //save round start & end time
     roundTimes.add(new Long[]{startTime, endTime});
 
+    // Save accuracy per level
     if (currentLevel.equals("Default")) {
         placementAccuracies.add(acc);
     } else {
         levelAccuracies.add(acc);
     }
-     // Mistyped letters for this round
-        Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
-        int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);
-        
+    
+      // Mistyped letters calculation
+    Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
+    int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);        
 
-        // Update global mistakes across rounds
-        for (Map.Entry<Character, Integer> entry : roundMistakes.entrySet()) {
-            globalMistypedLetters.put(entry.getKey(),
-                    globalMistypedLetters.getOrDefault(entry.getKey(), 0) + entry.getValue());
-        }
+    // Update global mistakes
+    for (Map.Entry<Character, Integer> entry : roundMistakes.entrySet()) {
+        globalMistypedLetters.put(entry.getKey(),
+                globalMistypedLetters.getOrDefault(entry.getKey(), 0) + entry.getValue());
+    }
         
-        List<Character> frequentMistakes = TypingLogic.getFrequentlyMistypedLetters(globalMistypedLetters);
+    List<Character> frequentMistakes = TypingLogic.getFrequentlyMistypedLetters(globalMistypedLetters);
         
-        // Convert to string for display
+    // Convert to string for display
     String roundMistakesStr = roundMistakes.keySet().toString();
     String frequentStr = frequentMistakes.isEmpty() ? "None" : frequentMistakes.toString();
 
+    // Show round result with start & end time
     resultArea.append(String.format(
-    "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d, Time Spent=%d sec\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
-    roundCount + 1, currentLevel, acc, wpm, totalMistakes, elapsed, roundMistakesStr, frequentStr
-    ));    
+    "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\nStart Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
+    roundCount + 1, currentLevel, acc, wpm, totalMistakes, startTime, endTime, roundMistakesStr, frequentStr
+    ));  
 
     roundCount++;
     
