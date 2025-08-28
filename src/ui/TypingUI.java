@@ -30,7 +30,8 @@ public class TypingUI extends javax.swing.JFrame {
     private String currentLevel = "Default";
     private String currentReference;
     private long startTime;
-    
+    //store start & end times for each round
+    private List<Long[]> roundTimes = new ArrayList<>();
     private Map<Character, Integer> globalMistypedLetters = new HashMap<>();
     
          private JButton createStyledButton(String text, java.awt.Color bgColor) {
@@ -172,9 +173,13 @@ public class TypingUI extends javax.swing.JFrame {
    
     private void finishRound() {
     String typedText = inputArea.getText().trim();
-    long elapsed = (System.currentTimeMillis() - startTime) / 1000;
+    long endTime = System.currentTimeMillis(); 
+    long elapsed = (endTime - startTime) / 1000;
     double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
     double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
+
+    //save round start & end time
+    roundTimes.add(new Long[]{startTime, endTime});
 
     if (currentLevel.equals("Default")) {
         placementAccuracies.add(acc);
@@ -196,17 +201,12 @@ public class TypingUI extends javax.swing.JFrame {
         
         // Convert to string for display
     String roundMistakesStr = roundMistakes.keySet().toString();
-    String frequentStr = frequentMistakes.isEmpty() ? "None 🎉" : frequentMistakes.toString();
+    String frequentStr = frequentMistakes.isEmpty() ? "None" : frequentMistakes.toString();
 
-        
-
-
-    
     resultArea.append(String.format(
-        "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
-        roundCount + 1, currentLevel, acc, wpm, totalMistakes, roundMistakesStr, frequentStr
-    ));
-    
+    "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d, Time Spent=%d sec\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
+    roundCount + 1, currentLevel, acc, wpm, totalMistakes, elapsed, roundMistakesStr, frequentStr
+    ));    
 
     roundCount++;
     
@@ -215,40 +215,49 @@ public class TypingUI extends javax.swing.JFrame {
     startBtn.setEnabled(true);
 
     // Placement test logic
-    if (currentLevel.equals("Default") && roundCount == 5) {
-        double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
-        String level = TypingLogic.assignLevel(avg);
-        JOptionPane.showMessageDialog(this, "Placement Complete! Assigned: " + level);
+    //start and end time
+    if (roundCount == 5) {
+    double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
+    String level = TypingLogic.assignLevel(avg);
 
-        if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
-        if (level.equals("Intermediate")) {
-            beginnerBtn.setEnabled(true);
-            intermediateBtn.setEnabled(true);
-        }
-        if (level.equals("Advanced")) {
-            beginnerBtn.setEnabled(true);
-            intermediateBtn.setEnabled(true);
-            advancedBtn.setEnabled(true);
-        }
-        roundCount = 0;
+    // Show start & end times
+    StringBuilder summary = new StringBuilder("Round Times:\n");
+    for (int i = 0; i < roundTimes.size(); i++) {
+        Long[] times = roundTimes.get(i);
+        long duration = (times[1] - times[0]) / 1000;
+        summary.append(String.format("Round %d: Start=%tT, End=%tT, Duration=%d sec\n",
+                i + 1, times[0], times[1], duration));
+    }
+    
+    // Calculate total time for all 5 rounds
+    long totalTime = 0;
+    for (Long[] times : roundTimes) {
+        totalTime += (times[1] - times[0]) / 1000;
     }
 
-    // Level progression logic
-    if (!currentLevel.equals("Default") && roundCount == 5) {
-        double avg = TypingLogic.calculateAverageAccuracy(levelAccuracies);
-        if (currentLevel.equals("Beginner") && avg >= 70.0) {
-            intermediateBtn.setEnabled(true);
-            JOptionPane.showMessageDialog(this, "Unlocked Intermediate!");
-        }
-        if (currentLevel.equals("Intermediate") && avg >= 90.0) {
-            advancedBtn.setEnabled(true);
-            JOptionPane.showMessageDialog(this, "Unlocked Advanced!");
-        }
-        roundCount = 0;
-        levelAccuracies.clear();
+    JOptionPane.showMessageDialog(this,
+        String.format("Placement Complete! Assigned: %s\nTotal Time Spent for 5 rounds: %d seconds", level, totalTime)
+    );
+    
+    // Unlock levels
+    if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
+    if (level.equals("Intermediate")) {
+        beginnerBtn.setEnabled(true);
+        intermediateBtn.setEnabled(true);
     }
+    if (level.equals("Advanced")) {
+        beginnerBtn.setEnabled(true);
+        intermediateBtn.setEnabled(true);
+        advancedBtn.setEnabled(true);
+    }
+
+    // reset for next level
+    roundCount = 0;
+    placementAccuracies.clear();
+    roundTimes.clear();
 }
 
+}
     
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
