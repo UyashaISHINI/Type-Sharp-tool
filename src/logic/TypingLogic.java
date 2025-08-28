@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.Map;
 
 public class TypingLogic {
+    
 
     // Word-based accuracy
     public static double calculateAccuracy(String reference, String typed) {
@@ -37,40 +38,53 @@ public class TypingLogic {
         else if (avgAccuracy >= 70.0) return "Intermediate";
         else return "Beginner";
     }
-    // Error statistics: Detailed mistyped letters with positions
-public static Map<Character, List<Integer>> getDetailedMistypedLetters(String reference, String typed) {
-    Map<Character, List<Integer>> mistakes = new HashMap<>();
+    
+    public static Map<Character, Integer> getMistypedLetters(String reference, String typed) {
+        Map<Character, Integer> mistakes = new HashMap<>();
 
-    int minLen = Math.min(reference.length(), typed.length());
+        int minLen = Math.min(reference.length(), typed.length());
 
-    // Compare each character
-    for (int i = 0; i < minLen; i++) {
-        char refChar = reference.charAt(i);
-        char typedChar = typed.charAt(i);
+        // Compare each character
+        for (int i = 0; i < minLen; i++) {
+            char refChar = reference.charAt(i);
+            char typedChar = typed.charAt(i);
 
-        if (refChar != typedChar) {
-            mistakes.computeIfAbsent(refChar, k -> new ArrayList<>()).add(i + 1); // positions start from 1
+            if (refChar != typedChar) {
+                mistakes.put(refChar, mistakes.getOrDefault(typedChar, 0) + 1);
+            }
         }
-    }
 
-    // Count extra characters typed beyond reference
-    if (typed.length() > reference.length()) {
-        for (int i = reference.length(); i < typed.length(); i++) {
-            char extraChar = typed.charAt(i);
-            mistakes.computeIfAbsent(extraChar, k -> new ArrayList<>()).add(i + 1);
+        // Extra characters typed beyond reference
+        if (typed.length() > reference.length()) {
+            for (int i = reference.length(); i < typed.length(); i++) {
+                char extraChar = typed.charAt(i);
+                mistakes.put(extraChar, mistakes.getOrDefault(extraChar, 0) + 1);
+            }
         }
-    }
+   
 
     return mistakes;
 }
 
-// Count total number of mistyped characters
-public static int getTotalMistypedChars(String reference, String typed) {
-    Map<Character, List<Integer>> detailedMistakes = getDetailedMistypedLetters(reference, typed);
-    int total = 0;
-    for (List<Integer> positions : detailedMistakes.values()) {
-        total += positions.size();
-    }
+     // Count total number of mistyped characters
+    public static int getTotalMistypedChars(String reference, String typed) {
+        Map<Character, Integer> detailedMistakes = getMistypedLetters(reference, typed);
+        int total = 0;
+        for (int count : detailedMistakes.values()) {
+            total += count;
+        }
     return total;
-}
+    
+    }
+    // Get frequently mistyped letters in this round (threshold = 2 or more mistakes)
+    public static List<Character> getFrequentlyMistypedLetters(Map<Character, Integer> mistakes) {
+        List<Character> frequent = new ArrayList<>();
+        for (Map.Entry<Character, Integer> entry : mistakes.entrySet()) {
+            if (entry.getValue() >= 2) { // adjust threshold if needed
+                frequent.add(entry.getKey());
+            }
+        }
+        return frequent;
+    }
+    
 }

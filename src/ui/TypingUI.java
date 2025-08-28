@@ -31,6 +31,8 @@ public class TypingUI extends javax.swing.JFrame {
     private String currentReference;
     private long startTime;
     
+    private Map<Character, Integer> globalMistypedLetters = new HashMap<>();
+    
          private JButton createStyledButton(String text, java.awt.Color bgColor) {
     JButton button = new JButton(text);
     button.setFocusPainted(false); // remove border
@@ -179,30 +181,32 @@ public class TypingUI extends javax.swing.JFrame {
     } else {
         levelAccuracies.add(acc);
     }
+     // Mistyped letters for this round
+        Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
+        int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);
+        
 
-    // Detailed mistakes
-    Map<Character, List<Integer>> detailedMistakes = TypingLogic.getDetailedMistypedLetters(currentReference, typedText);
-    int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);
-
-    String mistakesStr;
-    if (detailedMistakes.isEmpty()) {
-        mistakesStr = "None 🎉";
-    } else {
-        StringBuilder sb = new StringBuilder();
-        for (Map.Entry<Character, List<Integer>> entry : detailedMistakes.entrySet()) {
-            sb.append(entry.getKey())
-              .append(" (positions: ")
-              .append(entry.getValue().toString())
-              .append("), ");
+        // Update global mistakes across rounds
+        for (Map.Entry<Character, Integer> entry : roundMistakes.entrySet()) {
+            globalMistypedLetters.put(entry.getKey(),
+                    globalMistypedLetters.getOrDefault(entry.getKey(), 0) + entry.getValue());
         }
-        mistakesStr = sb.toString();
-        mistakesStr = mistakesStr.substring(0, mistakesStr.length() - 2); // remove last comma
-    }
+        
+        List<Character> frequentMistakes = TypingLogic.getFrequentlyMistypedLetters(globalMistypedLetters);
+        
+        // Convert to string for display
+    String roundMistakesStr = roundMistakes.keySet().toString();
+    String frequentStr = frequentMistakes.isEmpty() ? "None 🎉" : frequentMistakes.toString();
 
+        
+
+
+    
     resultArea.append(String.format(
-        "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped Characters=%d, Mistyped Letters: %s\n",
-        roundCount + 1, currentLevel, acc, wpm, totalMistakes, mistakesStr
+        "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
+        roundCount + 1, currentLevel, acc, wpm, totalMistakes, roundMistakesStr, frequentStr
     ));
+    
 
     roundCount++;
     
