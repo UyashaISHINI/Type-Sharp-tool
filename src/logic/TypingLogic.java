@@ -49,34 +49,7 @@ public class TypingLogic {
         else return "Beginner";
     }
     
-//    public static Map<Character, Integer> getMistypedLetters(String reference, String typed) {
-//        Map<Character, Integer> mistakes = new HashMap<>();
-//
-//        int minLen = Math.min(reference.length(), typed.length());
-//
-//        // Compare each character
-//        for (int i = 0; i < minLen; i++) {
-//            char refChar = reference.charAt(i);
-//            char typedChar = typed.charAt(i);
-//
-//            if (refChar != typedChar) {
-//        mistakes.put(refChar, mistakes.getOrDefault(refChar, 0) + 1);
-//            }
-//
-//        }
-//
-//        // Extra characters typed beyond reference
-//        if (typed.length() > reference.length()) {
-//            for (int i = reference.length(); i < typed.length(); i++) {
-//                char extraChar = typed.charAt(i);
-//                mistakes.put(extraChar, mistakes.getOrDefault(extraChar, 0) + 1);
-//            }
-//        }
-//   
-//
-//    return mistakes;
-//}
-public static Map<Character, Integer> getMistypedLetters(String reference, String typed) {
+    public static Map<Character, Integer> getMistypedLetters(String reference, String typed) {
     Map<Character, Integer> mistakes = new HashMap<>();
 
     String[] refWords = reference.trim().split("\\s+");

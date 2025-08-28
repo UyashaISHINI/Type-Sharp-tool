@@ -33,6 +33,7 @@ public class TypingUI extends javax.swing.JFrame {
     //store start & end times for each round
     private List<Long[]> roundTimes = new ArrayList<>();
     private Map<Character, Integer> globalMistypedLetters = new HashMap<>();
+    private String highestUnlockedLevel = "Beginner";
     
          private JButton createStyledButton(String text, java.awt.Color bgColor) {
     JButton button = new JButton(text);
@@ -182,12 +183,9 @@ public class TypingUI extends javax.swing.JFrame {
     //save round start & end time
     roundTimes.add(new Long[]{startTime, endTime});
 
-    // Save accuracy per level
-    if (currentLevel.equals("Default")) {
-        placementAccuracies.add(acc);
-    } else {
-        levelAccuracies.add(acc);
-    }
+    // Save accuracy for placement regardless of current level
+    placementAccuracies.add(acc);
+
     
       // Mistyped letters calculation
     Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
@@ -242,17 +240,31 @@ public class TypingUI extends javax.swing.JFrame {
         String.format("Placement Complete! Assigned: %s\nTotal Time Spent for 5 rounds: %d seconds", level, totalTime)
     );
     
-    // Unlock levels
-    if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
-    if (level.equals("Intermediate")) {
-        beginnerBtn.setEnabled(true);
-        intermediateBtn.setEnabled(true);
-    }
-    if (level.equals("Advanced")) {
-        beginnerBtn.setEnabled(true);
-        intermediateBtn.setEnabled(true);
-        advancedBtn.setEnabled(true);
-    }
+    List<Double> currentAccuracies;
+if (currentLevel.equals("Default")) {
+    currentAccuracies = placementAccuracies;
+} else {
+    currentAccuracies = levelAccuracies;
+}
+
+double avgCurrent = TypingLogic.calculateAverageAccuracy(currentAccuracies);
+String assignedLevel = TypingLogic.assignLevel(avg);
+
+// Update highestUnlockedLevel if assignedLevel is higher
+if (assignedLevel.equals("Intermediate") && highestUnlockedLevel.equals("Beginner")) {
+    highestUnlockedLevel = "Intermediate";
+} else if (assignedLevel.equals("Advanced")) {
+    highestUnlockedLevel = "Advanced";
+}
+
+// Unlock buttons based on highestUnlockedLevel
+beginnerBtn.setEnabled(true); // always enabled once unlocked
+if (highestUnlockedLevel.equals("Intermediate") || highestUnlockedLevel.equals("Advanced")) {
+    intermediateBtn.setEnabled(true);
+}
+if (highestUnlockedLevel.equals("Advanced")) {
+    advancedBtn.setEnabled(true);
+}
 
     // reset for next level
     roundCount = 0;
