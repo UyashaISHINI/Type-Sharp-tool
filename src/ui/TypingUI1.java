@@ -5,18 +5,195 @@
  */
 package ui;
 
+
+import logic.TypingLogic;
+import java.awt.event.*;
+import javax.swing.*;
+import java.util.List;
+import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.stream.Collectors;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.Dimension;
+import java.awt.Font;
 /**
  *
  * @author sahanya
  */
 public class TypingUI1 extends javax.swing.JFrame {
 
+       // === Logic Variables ===
+    private Map<String, List<String>> levelTexts;
+    private List<Double> placementAccuracies = new ArrayList<>();
+    private List<Double> levelAccuracies = new ArrayList<>();
+    private List<Long[]> roundTimes = new ArrayList<>();
+    private Map<Character, Integer> globalMistypedLetters = new HashMap<>();
+
+    private int roundCount = 0;
+    private String currentLevel = "Default";
+    private String currentReference;
+    private long startTime;
+    
     public TypingUI1() {
         initComponents();
-        
+        setupLevelTexts();
+
+        // Initial state
+        beginnerBtn.setEnabled(false);
+        intermediateBtn.setEnabled(false);
+        advancedBtn.setEnabled(false);
+        finishBtn.setEnabled(false);
+
+        // Enable/Disable Finish button based on input
+        inputArea.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void updateButton() {
+                finishBtn.setEnabled(!inputArea.getText().trim().isEmpty());
+            }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { updateButton(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { updateButton(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { updateButton(); }
+        });
         
     }
 
+    // ---------------- LEVEL TEXTS ----------------
+    private void setupLevelTexts() {
+        levelTexts = new HashMap<>();
+        levelTexts.put("Default", Arrays.asList(
+            "The flowers bloom in the garden.",
+            "The rain falls gently on the roof.",
+            "He likes to garden in his free time.",
+            "They often have game nights with their friends.",
+            "The statue is a symbol of freedom and democracy."
+        ));
+        levelTexts.put("Beginner", Arrays.asList(
+            "They can accelerate from 0 to 60 miles per hour in just a few seconds.",
+            "It has three volcanic cones: Kibo, Mawenzi, and Shira.",
+            "They are also known for their bright, iridescent feathers.",
+            "They also lay the largest eggs of any bird species.",
+            "Its thick atmosphere traps heat in a runaway greenhouse effect."
+        ));
+        levelTexts.put("Intermediate", Arrays.asList(
+            "Honeybees play a vital role in pollinating flowers and crops, which is essential for food production.",
+            "Water covers about 71% of the Earth's surface, with most of this water found in the oceans.",
+            "Oceans are home to a vast array of marine life and play a critical role in regulating the planet's climate.",
+            "They also provide resources and livelihoods for millions of people.",
+            "A group of dolphins is called a pod."
+        ));
+        levelTexts.put("Advanced", Arrays.asList(
+            "Max is an energetic dog who loves to play fetch in the park. He runs fast and always brings the ball back with a wagging tail.",
+            "Elephants have excellent memories. They can remember the locations of water sources even after many years.",
+            "The Amazon Rainforest is vast. It covers over 2.1 million square miles and produces about 20% of the world's oxygen.",
+            "Approximately 30% of the Earth's land surface is covered by forests. These forests are vital for absorbing carbon dioxide.",
+            "Eagles cannot swim, but they are excellent fliers. They can soar at altitudes of up to 10,000 feet and reach speeds of 100 miles per hour."
+        ));
+    }
+
+    // ---------------- START ROUND ----------------
+    private void startRound() {
+        List<String> texts = levelTexts.get(currentLevel);
+        if (roundCount >= texts.size()) {
+            JOptionPane.showMessageDialog(this, "All tests done for " + currentLevel);
+            return;
+        }
+
+        currentReference = texts.get(roundCount);
+        referenceArea.setText(currentReference);
+        inputArea.setText("");
+        startTime = System.currentTimeMillis();
+
+        finishBtn.setEnabled(false);
+        startBtn.setEnabled(false);
+    }
+
+    // ---------------- FINISH ROUND ----------------
+    private void finishRound() {
+        String typedText = inputArea.getText().trim();
+        long endTime = System.currentTimeMillis();
+        long elapsed = (endTime - startTime) / 1000;
+
+        double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
+        //double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
+        int wordCount = typedText.isEmpty() ? 0 : typedText.split("\\s+").length;
+        if (elapsed == 0) elapsed = 1; // prevent div by zero
+        double wpm = TypingLogic.calculateWPM(wordCount, elapsed);
+
+        // Save times
+        roundTimes.add(new Long[]{startTime, endTime});
+
+        // Save accuracy
+        if (currentLevel.equals("Default")) {
+            placementAccuracies.add(acc);
+        } else {
+            levelAccuracies.add(acc);
+        }
+
+        // Mistakes
+        Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
+        int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);
+
+        for (Map.Entry<Character, Integer> entry : roundMistakes.entrySet()) {
+            globalMistypedLetters.put(entry.getKey(),
+                    globalMistypedLetters.getOrDefault(entry.getKey(), 0) + entry.getValue());
+        }
+
+        List<Character> frequentMistakes = TypingLogic.getFrequentlyMistypedLetters(globalMistypedLetters);
+
+        // Show results
+        resultArea.append(String.format(
+            "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\nStart Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
+            roundCount + 1, currentLevel, acc, wpm, totalMistakes, startTime, endTime,
+            roundMistakes.keySet().toString(),
+            frequentMistakes.isEmpty() ? "None" : frequentMistakes.toString()
+        ));
+
+        roundCount++;
+        finishBtn.setEnabled(false);
+        startBtn.setEnabled(true);
+
+        // Placement test after 5 rounds
+        if (currentLevel.equals("Default") && roundCount == 5) {
+            double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
+            String level = TypingLogic.assignLevel(avg);
+
+            StringBuilder summary = new StringBuilder("Round Times:\n");
+            long totalTime = 0;
+            for (int i = 0; i < roundTimes.size(); i++) {
+                Long[] times = roundTimes.get(i);
+                long duration = (times[1] - times[0]) / 1000;
+                totalTime += duration;
+                summary.append(String.format("Round %d: Start=%tT, End=%tT, Duration=%d sec\n",
+                        i + 1, times[0], times[1], duration));
+            }
+
+            JOptionPane.showMessageDialog(this,
+                String.format("Placement Complete! Assigned: %s\nTotal Time Spent for 5 rounds: %d seconds",
+                        level, totalTime));
+
+            if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
+            if (level.equals("Intermediate")) { beginnerBtn.setEnabled(true); intermediateBtn.setEnabled(true); }
+            if (level.equals("Advanced")) { beginnerBtn.setEnabled(true); intermediateBtn.setEnabled(true); advancedBtn.setEnabled(true); }
+
+            roundCount = 0;
+            placementAccuracies.clear();
+            roundTimes.clear();
+        }
+    }
+
+    // ---------------- LEVEL SELECTION ----------------
+    private void selectLevel(String level) {
+        currentLevel = level;
+        roundCount = 0;
+        levelAccuracies.clear();
+        JOptionPane.showMessageDialog(this, "Now playing: " + level + " Level");
+    }
+
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -146,23 +323,23 @@ public class TypingUI1 extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void finishBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_finishBtnActionPerformed
-        // TODO add your handling code here:
+        finishRound();
     }//GEN-LAST:event_finishBtnActionPerformed
 
     private void startBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_startBtnActionPerformed
-        // TODO add your handling code here:
+        startRound();
     }//GEN-LAST:event_startBtnActionPerformed
 
     private void beginnerBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_beginnerBtnActionPerformed
-        // TODO add your handling code here:
+        selectLevel("Beginner");
     }//GEN-LAST:event_beginnerBtnActionPerformed
 
     private void intermediateBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_intermediateBtnActionPerformed
-        // TODO add your handling code here:
+        selectLevel("Intermediate");
     }//GEN-LAST:event_intermediateBtnActionPerformed
 
     private void advancedBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_advancedBtnActionPerformed
-        // TODO add your handling code here:
+        selectLevel("Advanced");
     }//GEN-LAST:event_advancedBtnActionPerformed
 
     /**
