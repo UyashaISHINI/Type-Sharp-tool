@@ -42,8 +42,9 @@ public class TypingUI1 extends javax.swing.JFrame {
     public TypingUI1() {
         initComponents();
         setupLevelTexts();
+        
 
-        // Initial state
+                // Initial state
         beginnerBtn.setEnabled(false);
         intermediateBtn.setEnabled(false);
         advancedBtn.setEnabled(false);
@@ -219,8 +220,8 @@ public class TypingUI1 extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Type Sharp");
-        setMinimumSize(new java.awt.Dimension(1920, 1080));
-        setPreferredSize(new java.awt.Dimension(1920, 1080));
+        setMinimumSize(new java.awt.Dimension(1375, 715));
+        setPreferredSize(new java.awt.Dimension(1367, 702));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         startBtn.setBackground(new java.awt.Color(153, 153, 255));
@@ -233,7 +234,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 startBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 430, 180, 40));
+        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 420, 180, 40));
 
         finishBtn.setBackground(new java.awt.Color(153, 153, 255));
         finishBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -245,7 +246,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 finishBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(830, 430, 180, 40));
+        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 410, 180, 40));
 
         beginnerBtn.setBackground(new java.awt.Color(204, 204, 255));
         beginnerBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -257,7 +258,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 beginnerBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(beginnerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1230, 200, 230, 50));
+        getContentPane().add(beginnerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 190, 230, 50));
 
         advancedBtn.setBackground(new java.awt.Color(102, 102, 255));
         advancedBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -270,7 +271,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 advancedBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(advancedBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1230, 340, 230, 50));
+        getContentPane().add(advancedBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 330, 230, 50));
 
         intermediateBtn.setBackground(new java.awt.Color(153, 153, 255));
         intermediateBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -282,7 +283,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 intermediateBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(intermediateBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1230, 270, 230, 50));
+        getContentPane().add(intermediateBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 260, 230, 50));
 
         resultArea.setEditable(false);
         resultArea.setColumns(35);
@@ -291,14 +292,14 @@ public class TypingUI1 extends javax.swing.JFrame {
         resultArea.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         jScrollPane3.setViewportView(resultArea);
 
-        getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 524, 1060, 180));
+        getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 480, 1060, 180));
 
         inputArea.setColumns(35);
         inputArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
         inputArea.setRows(9);
         jScrollPane4.setViewportView(inputArea);
 
-        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(660, 190, -1, -1));
+        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 190, -1, -1));
 
         referenceArea.setEditable(false);
         referenceArea.setColumns(35);
@@ -306,18 +307,21 @@ public class TypingUI1 extends javax.swing.JFrame {
         referenceArea.setRows(9);
         jScrollPane2.setViewportView(referenceArea);
 
-        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 190, -1, -1));
+        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 190, -1, -1));
 
         jLabel2.setFont(new java.awt.Font("Perpetua Titling MT", 3, 75)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("TYPE SHARP");
         jLabel2.setToolTipText("");
-        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 40, 560, 120));
+        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 40, 560, 120));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ui/bg.png"))); // NOI18N
         jLabel1.setBorder(new javax.swing.border.MatteBorder(null));
         jLabel1.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1820, 950));
+        jLabel1.setMaximumSize(new java.awt.Dimension(1367, 702));
+        jLabel1.setMinimumSize(new java.awt.Dimension(1367, 702));
+        jLabel1.setPreferredSize(new java.awt.Dimension(1367, 702));
+        getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1370, 690));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
