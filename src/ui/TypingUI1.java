@@ -5,7 +5,7 @@
  */
 package ui;
 
-
+import logic.SessionResult;
 import logic.TypingLogic;
 import java.awt.event.*;
 import javax.swing.*;
@@ -38,6 +38,10 @@ public class TypingUI1 extends javax.swing.JFrame {
     private String currentLevel = "Default";
     private String currentReference;
     private long startTime;
+    
+    private int correctKeystrokes = 0;
+    private int incorrectKeystrokes = 0;
+    private String highestUnlockedLevel = "Beginner";
     
     public TypingUI1() {
         initComponents();
@@ -114,84 +118,161 @@ public class TypingUI1 extends javax.swing.JFrame {
 
     // ---------------- FINISH ROUND ----------------
     private void finishRound() {
-        String typedText = inputArea.getText().trim();
-        long endTime = System.currentTimeMillis();
-        long elapsed = (endTime - startTime) / 1000;
+    String typedText = inputArea.getText().trim();
+    long endTime = System.currentTimeMillis(); 
+    long elapsed = (endTime - startTime) / 1000;
+    
+    
+    // Reset counters for each round
+    correctKeystrokes = 0;
+    incorrectKeystrokes = 0;
+    // Count correct vs incorrect keystrokes
+    int minLength = Math.min(currentReference.length(), typedText.length());
+    for (int i = 0; i < minLength; i++) {
+        char targetChar = currentReference.charAt(i);
+        char typedChar = typedText.charAt(i);
 
-        double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
-        //double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
-        int wordCount = typedText.isEmpty() ? 0 : typedText.split("\\s+").length;
-        if (elapsed == 0) elapsed = 1; // prevent div by zero
-        double wpm = TypingLogic.calculateWPM(wordCount, elapsed);
-
-        // Save times
-        roundTimes.add(new Long[]{startTime, endTime});
-
-        // Save accuracy
-        if (currentLevel.equals("Default")) {
-            placementAccuracies.add(acc);
+        if (typedChar == targetChar) {
+            correctKeystrokes++;
         } else {
-            levelAccuracies.add(acc);
+            incorrectKeystrokes++;
         }
+    }
 
-        // Mistakes
-        Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
-        int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);
+    // Handle missing characters (user typed less than reference)
+    if (typedText.length() < currentReference.length()) {
+        incorrectKeystrokes += (currentReference.length() - typedText.length());
+    }
 
-        for (Map.Entry<Character, Integer> entry : roundMistakes.entrySet()) {
-            globalMistypedLetters.put(entry.getKey(),
-                    globalMistypedLetters.getOrDefault(entry.getKey(), 0) + entry.getValue());
-        }
+    // Handle extra characters (user typed more than reference)
+    if (typedText.length() > currentReference.length()) {
+        incorrectKeystrokes += (typedText.length() - currentReference.length());
+    }
 
-        List<Character> frequentMistakes = TypingLogic.getFrequentlyMistypedLetters(globalMistypedLetters);
+    // Accuracy and WPM
+    double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
+    double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
 
-        // Show results
-        resultArea.append(String.format(
-            "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\nStart Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
-            roundCount + 1, currentLevel, acc, wpm, totalMistakes, startTime, endTime,
-            roundMistakes.keySet().toString(),
-            frequentMistakes.isEmpty() ? "None" : frequentMistakes.toString()
-        ));
+    //save round start & end time
+    roundTimes.add(new Long[]{startTime, endTime});
 
-        roundCount++;
-        finishBtn.setEnabled(false);
-        startBtn.setEnabled(true);
+    // Save accuracy for placement regardless of current level
+    placementAccuracies.add(acc);
+    
+    
+    // push result to queue
+    TypingLogic.recordSession(wpm, acc);
 
-        // Placement test after 5 rounds
-        if (currentLevel.equals("Default") && roundCount == 5) {
-            double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
-            String level = TypingLogic.assignLevel(avg);
+    roundTimes.add(new Long[]{startTime, endTime});
+    placementAccuracies.add(acc);
 
-            StringBuilder summary = new StringBuilder("Round Times:\n");
-            long totalTime = 0;
-            for (int i = 0; i < roundTimes.size(); i++) {
-                Long[] times = roundTimes.get(i);
-                long duration = (times[1] - times[0]) / 1000;
-                totalTime += duration;
-                summary.append(String.format("Round %d: Start=%tT, End=%tT, Duration=%d sec\n",
-                        i + 1, times[0], times[1], duration));
-            }
+    
+      // Mistyped letters calculation
+    Map<Character, Integer> roundMistakes = TypingLogic.getMistypedLetters(currentReference, typedText);
+    int totalMistakes = TypingLogic.getTotalMistypedChars(currentReference, typedText);        
 
-            JOptionPane.showMessageDialog(this,
-                String.format("Placement Complete! Assigned: %s\nTotal Time Spent for 5 rounds: %d seconds",
-                        level, totalTime));
+    // Update global mistakes
+    for (Map.Entry<Character, Integer> entry : roundMistakes.entrySet()) {
+        globalMistypedLetters.put(entry.getKey(),
+                globalMistypedLetters.getOrDefault(entry.getKey(), 0) + entry.getValue());
+    }
+        
+    List<Character> frequentMistakes = TypingLogic.getFrequentlyMistypedLetters(globalMistypedLetters);
+        
+    // Convert to string for display
+    String roundMistakesStr = roundMistakes.keySet().toString();
+    String frequentStr = frequentMistakes.isEmpty() ? "None" : frequentMistakes.toString();
 
-            if (level.equals("Beginner")) beginnerBtn.setEnabled(true);
-            if (level.equals("Intermediate")) { beginnerBtn.setEnabled(true); intermediateBtn.setEnabled(true); }
-            if (level.equals("Advanced")) { beginnerBtn.setEnabled(true); intermediateBtn.setEnabled(true); advancedBtn.setEnabled(true); }
+    // Show round result with start & end time
+    resultArea.append(String.format(
+    "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\n"+"Correct Keystrokes=%d, Incorrect Keystrokes=%d\n"+"Start Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
+    roundCount + 1, currentLevel, acc, wpm, totalMistakes,correctKeystrokes, incorrectKeystrokes, startTime, endTime, roundMistakesStr, frequentStr
+    ));  
 
-            roundCount = 0;
-            placementAccuracies.clear();
-            roundTimes.clear();
+    roundCount++;
+    
+    // Disable Finish button and enable Start button after round ends
+    finishBtn.setEnabled(false);
+    startBtn.setEnabled(true);
+
+    // Placement test logic
+    //start and end time
+    if (roundCount == 5) {
+    double avg = TypingLogic.calculateAverageAccuracy(placementAccuracies);
+    String level = TypingLogic.assignLevel(avg);
+
+    // Show start & end times
+    StringBuilder summary = new StringBuilder("Round Times:\n");
+    for (int i = 0; i < roundTimes.size(); i++) {
+        Long[] times = roundTimes.get(i);
+        long duration = (times[1] - times[0]) / 1000;
+        summary.append(String.format("Round %d: Start=%tT, End=%tT, Duration=%d sec\n",
+                i + 1, times[0], times[1], duration));
+    }
+    
+    // Calculate total time for all 5 rounds
+    long totalTime = 0;
+    for (Long[] times : roundTimes) {
+        totalTime += (times[1] - times[0]) / 1000;
+    }
+
+    JOptionPane.showMessageDialog(this,
+        String.format("Placement Complete! Assigned: %s\nTotal Time Spent for 5 rounds: %d seconds", level, totalTime)
+    );
+    
+    List<Double> currentAccuracies;
+    if (currentLevel.equals("Default")) {
+        currentAccuracies = placementAccuracies;
+    } else {
+        currentAccuracies = levelAccuracies;
+    }
+
+    double avgCurrent = TypingLogic.calculateAverageAccuracy(currentAccuracies);
+    String assignedLevel = TypingLogic.assignLevel(avg);
+
+    // Update highestUnlockedLevel if assignedLevel is higher
+    if (assignedLevel.equals("Intermediate") && highestUnlockedLevel.equals("Beginner")) {
+        highestUnlockedLevel = "Intermediate";
+    } else if (assignedLevel.equals("Advanced")) {
+        highestUnlockedLevel = "Advanced";
+    }
+
+    // Unlock buttons based on highestUnlockedLevel
+    beginnerBtn.setEnabled(true); // always enabled once unlocked
+    if (highestUnlockedLevel.equals("Intermediate") || highestUnlockedLevel.equals("Advanced")) {
+        intermediateBtn.setEnabled(true);
+    }
+    if (highestUnlockedLevel.equals("Advanced")) {
+        advancedBtn.setEnabled(true);
+    }
+    
+    //After placement, disable Start until a level is selected
+    startBtn.setEnabled(false);
+
+    // reset for next level
+    roundCount = 0;
+    placementAccuracies.clear();
+    roundTimes.clear();
+    }
+
+    }
+    
+     // New method to show session history
+    private void showHistory() {
+        resultArea.append("\n--- Session History ---\n");
+        for (SessionResult s : TypingLogic.getSessionHistory()) {
+            resultArea.append(s.toString() + "\n");
         }
     }
 
     // ---------------- LEVEL SELECTION ----------------
-    private void selectLevel(String level) {
+      private void selectLevel(String level) {
         currentLevel = level;
         roundCount = 0;
         levelAccuracies.clear();
         JOptionPane.showMessageDialog(this, "Now playing: " + level + " Level");
+        
+        startBtn.setEnabled(true);
     }
 
     
@@ -208,6 +289,8 @@ public class TypingUI1 extends javax.swing.JFrame {
         finishBtn = new javax.swing.JButton();
         beginnerBtn = new javax.swing.JButton();
         advancedBtn = new javax.swing.JButton();
+        backBtn1 = new javax.swing.JButton();
+        historyBtn = new javax.swing.JButton();
         intermediateBtn = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
         resultArea = new javax.swing.JTextArea();
@@ -234,7 +317,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 startBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 420, 180, 40));
+        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 390, 180, 40));
 
         finishBtn.setBackground(new java.awt.Color(153, 153, 255));
         finishBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -246,10 +329,10 @@ public class TypingUI1 extends javax.swing.JFrame {
                 finishBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 410, 180, 40));
+        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 390, 180, 40));
 
         beginnerBtn.setBackground(new java.awt.Color(204, 204, 255));
-        beginnerBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        beginnerBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         beginnerBtn.setText("BEGINNER");
         beginnerBtn.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
         beginnerBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -258,10 +341,10 @@ public class TypingUI1 extends javax.swing.JFrame {
                 beginnerBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(beginnerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 190, 230, 50));
+        getContentPane().add(beginnerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 160, 160, 60));
 
         advancedBtn.setBackground(new java.awt.Color(102, 102, 255));
-        advancedBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        advancedBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         advancedBtn.setText("ADVANCED");
         advancedBtn.setToolTipText("");
         advancedBtn.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
@@ -271,10 +354,34 @@ public class TypingUI1 extends javax.swing.JFrame {
                 advancedBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(advancedBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 330, 230, 50));
+        getContentPane().add(advancedBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 300, 160, 60));
+
+        backBtn1.setBackground(new java.awt.Color(70, 100, 180));
+        backBtn1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        backBtn1.setText("BACK");
+        backBtn1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        backBtn1.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        backBtn1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                backBtn1ActionPerformed(evt);
+            }
+        });
+        getContentPane().add(backBtn1, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 530, 160, 60));
+
+        historyBtn.setBackground(new java.awt.Color(70, 130, 180));
+        historyBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
+        historyBtn.setText("HISTORY");
+        historyBtn.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        historyBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        historyBtn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                historyBtnActionPerformed(evt);
+            }
+        });
+        getContentPane().add(historyBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 460, 160, 60));
 
         intermediateBtn.setBackground(new java.awt.Color(153, 153, 255));
-        intermediateBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
+        intermediateBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
         intermediateBtn.setText("INTERMEDIATE");
         intermediateBtn.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
         intermediateBtn.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -283,7 +390,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 intermediateBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(intermediateBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 260, 230, 50));
+        getContentPane().add(intermediateBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 230, 160, 60));
 
         resultArea.setEditable(false);
         resultArea.setColumns(35);
@@ -292,14 +399,14 @@ public class TypingUI1 extends javax.swing.JFrame {
         resultArea.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
         jScrollPane3.setViewportView(resultArea);
 
-        getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 480, 1060, 180));
+        getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 450, 1060, 160));
 
         inputArea.setColumns(35);
         inputArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
         inputArea.setRows(9);
         jScrollPane4.setViewportView(inputArea);
 
-        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 190, -1, -1));
+        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 160, -1, -1));
 
         referenceArea.setEditable(false);
         referenceArea.setColumns(35);
@@ -307,9 +414,9 @@ public class TypingUI1 extends javax.swing.JFrame {
         referenceArea.setRows(9);
         jScrollPane2.setViewportView(referenceArea);
 
-        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 190, -1, -1));
+        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, -1, -1));
 
-        jLabel2.setFont(new java.awt.Font("Perpetua Titling MT", 3, 75)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Perpetua Titling MT", 1, 75)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("TYPE SHARP");
         jLabel2.setToolTipText("");
@@ -345,6 +452,14 @@ public class TypingUI1 extends javax.swing.JFrame {
     private void advancedBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_advancedBtnActionPerformed
         selectLevel("Advanced");
     }//GEN-LAST:event_advancedBtnActionPerformed
+
+    private void historyBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_historyBtnActionPerformed
+        showHistory();
+    }//GEN-LAST:event_historyBtnActionPerformed
+
+    private void backBtn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backBtn1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_backBtn1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -383,8 +498,10 @@ public class TypingUI1 extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton advancedBtn;
+    private javax.swing.JButton backBtn1;
     private javax.swing.JButton beginnerBtn;
     private javax.swing.JButton finishBtn;
+    private javax.swing.JButton historyBtn;
     private javax.swing.JTextArea inputArea;
     private javax.swing.JButton intermediateBtn;
     private javax.swing.JLabel jLabel1;
