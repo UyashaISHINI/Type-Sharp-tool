@@ -146,7 +146,7 @@ public class TypingUI extends javax.swing.JFrame {
         // Actions
         startBtn.addActionListener(e -> startRound());
         finishBtn.addActionListener(e -> finishRound());
-        historyBtn.addActionListener(e -> showHistory());
+        historyBtn.addActionListener(e -> showHistoryPopup());
         beginnerBtn.addActionListener(e -> selectLevel("Beginner"));
         intermediateBtn.addActionListener(e -> selectLevel("Intermediate"));
         advancedBtn.addActionListener(e -> selectLevel("Advanced"));
@@ -270,8 +270,7 @@ public class TypingUI extends javax.swing.JFrame {
     resultArea.append(String.format(
     "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\n"+"Correct Keystrokes=%d, Incorrect Keystrokes=%d\n"+"Start Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
     roundCount + 1, currentLevel, acc, wpm, totalMistakes,correctKeystrokes, incorrectKeystrokes, startTime, endTime, roundMistakesStr, frequentStr
-    ));  
-
+    ));
     //new
     highlightMistakes(currentReference, typedText);
 
@@ -343,6 +342,12 @@ public class TypingUI extends javax.swing.JFrame {
 
     }
     
+    // --- Show history in popup instead of resultArea ---
+    private void showHistoryPopup() {
+        String report = TypingLogic.getFullReport();
+        JOptionPane.showMessageDialog(this, report, "Session History & Progress", JOptionPane.INFORMATION_MESSAGE);
+    }
+    
     //new
     //highlight wrongly typed letter in red
     private void highlightMistakes(String reference, String typed) {
@@ -375,20 +380,24 @@ public class TypingUI extends javax.swing.JFrame {
         e.printStackTrace();
     }
 }
+   
+     private void showAveragePerformance() {
+        List<SessionResult> history = TypingLogic.getSessionHistory();
+        if (!history.isEmpty()) {
+            double avgWpm = history.stream().mapToDouble(SessionResult::getWpm).average().orElse(0.0);
+            double avgAcc = history.stream().mapToDouble(SessionResult::getAccuracy).average().orElse(0.0);
 
+            String feedback;
+            if (avgAcc >= 95) feedback = "Excellent consistency! Keep it up!";
+            else if (avgAcc >= 80) feedback = "Good accuracy, but can improve further.";
+            else feedback = "Work on accuracy, slow down if needed.";
 
-    // Show session history + progress trend
-    private void showHistory() {
-        resultArea.append("\n--- Session History ---\n");
-        for (SessionResult s : TypingLogic.getSessionHistory()) {
-            resultArea.append(s.toString() + "\n");
+            resultArea.append(String.format(
+                    "\n--- Average of Last %d Sessions ---\nAverage WPM: %.2f\nAverage Accuracy: %.2f%% → %s\n",
+                    history.size(), avgWpm, avgAcc, feedback
+            ));
         }
-
-        // Show progress trend
-        resultArea.append("\n" + TypingLogic.getProgressTrend() + "\n");
     }
-
-
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 

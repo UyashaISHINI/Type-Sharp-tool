@@ -32,7 +32,7 @@ public class TypingLogic {
 
         int correct = 0;
         int total = refWords.length;
-
+        
         int r = 0, t = 0;
         while (r < refWords.length && t < typedWords.length) {
             if (refWords[r].equals(typedWords[t])) {
@@ -141,50 +141,61 @@ public class TypingLogic {
         return frequent;
     }
 
-// Show trend with meaningful messages
-public static String getProgressTrend() {
-    List<SessionResult> history = getSessionHistory();
-    if (history.isEmpty()) return "No sessions yet.";
+ // Progress trend with arrows
+    public static String getProgressTrend() {
+        List<SessionResult> history = getSessionHistory();
+        if (history.isEmpty()) return "No sessions yet.";
 
-    StringBuilder sb = new StringBuilder();
-    sb.append("\n-- Progress Trend (Last ").append(history.size()).append(" sessions) ---\n");
+        StringBuilder sb = new StringBuilder();
+        sb.append("-- Progress Trend (Last ").append(history.size()).append(" sessions) ---\n");
 
-    for (int i = 0; i < history.size(); i++) {
-        SessionResult current = history.get(i);
+        for (int i = 0; i < history.size(); i++) {
+            SessionResult current = history.get(i);
 
-        if (i == 0) {
-            sb.append((i + 1)).append(". WPM: ").append(String.format("%.2f", current.getWpm()))
-              .append("  | Accuracy: ").append(String.format("%.2f", current.getAccuracy())).append("% ")
-              .append("(Starting Point)").append("\n");
-        } else {
-            SessionResult prev = history.get(i - 1);
+            if (i == 0) {
+                sb.append(String.format("%d. WPM: %.2f | Accuracy: %.2f%% (Starting Point)\n",
+                        i + 1, current.getWpm(), current.getAccuracy()));
+            } else {
+                SessionResult prev = history.get(i - 1);
+                String wpmTrend = current.getWpm() > prev.getWpm() ? "↑ (Improved speed)" :
+                                  current.getWpm() < prev.getWpm() ? "↓ (Slower)" : "→ (No change)";
 
-            // WPM trend
-            String wpmTrend;
-            if (current.getWpm() > prev.getWpm())
-                wpmTrend = "↑ (Improved speed)";
-            else if (current.getWpm() < prev.getWpm())
-                wpmTrend = "↓ (Slower than before)";
-            else
-                wpmTrend = "→ (No change)";
+                String accTrend = current.getAccuracy() > prev.getAccuracy() ? "↑ (Improved accuracy)" :
+                                  current.getAccuracy() < prev.getAccuracy() ? "↓ (Less accurate)" : "→ (Maintained)";
 
-            // Accuracy trend
-            String accTrend;
-            if (current.getAccuracy() > prev.getAccuracy())
-                accTrend = "↑ (Improved accuracy)";
-            else if (current.getAccuracy() < prev.getAccuracy())
-                accTrend = "↓ (Less accurate)";
-            else
-                accTrend = "→ (Maintained)";
+                sb.append(String.format("%d. WPM: %.2f %s | Accuracy: %.2f%% %s\n",
+                        i + 1, current.getWpm(), wpmTrend, current.getAccuracy(), accTrend));
+            }}
 
-            sb.append((i + 1)).append(". WPM: ").append(String.format("%.2f", current.getWpm()))
-              .append(" ").append(wpmTrend)
-              .append(" | Accuracy: ").append(String.format("%.2f", current.getAccuracy())).append("% ")
-              .append(accTrend).append("\n");
-        }
+        return sb.toString();
     }
 
-    return sb.toString();
-}
-}
+  // Average performance summary
+    public static String getAveragePerformance() {
+        List<SessionResult> history = getSessionHistory();
+        if (history.isEmpty()) return "";
 
+        double totalWpm = 0.0, totalAcc = 0.0;
+        for (SessionResult s : history) {
+            totalWpm += s.getWpm();
+            totalAcc += s.getAccuracy();
+        }
+
+        double avgWpm = totalWpm / history.size();
+        double avgAcc = totalAcc / history.size();
+
+        String feedback;
+        if (avgAcc >= 90) feedback = "Excellent consistency! Keep it up! 🚀";
+        else if (avgAcc >= 70) feedback = "Good, but there's room for improvement 🙂";
+        else feedback = "Focus on accuracy first before speed ⚡";
+
+        return String.format(
+                "\n-- Average of Last %d Sessions --\nAverage WPM: %.2f\nAverage Accuracy: %.2f%% → %s\n",
+                history.size(), avgWpm, avgAcc, feedback);
+    }
+
+    // Full report for popup
+    public static String getFullReport() {
+        return getProgressTrend() + getAveragePerformance();
+    }
+}
