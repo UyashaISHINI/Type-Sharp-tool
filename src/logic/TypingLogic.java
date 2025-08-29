@@ -7,12 +7,15 @@ public class TypingLogic {
     
     // Queue to hold session results
     private static Queue<SessionResult> sessionQueue = new LinkedList<>();
-
-    // Record a new session into the queue
+    
+// Record a new session into the queue (keep only last 5 sessions)
     public static void recordSession(double wpm, double accuracy) {
         sessionQueue.offer(new SessionResult(wpm, accuracy));
+        // Remove oldest if queue size exceeds 5
+        while (sessionQueue.size() > 5) {
+            sessionQueue.poll();
+        }
     }
-
     // Get full session history
     public static List<SessionResult> getSessionHistory() {
         return new ArrayList<>(sessionQueue);
