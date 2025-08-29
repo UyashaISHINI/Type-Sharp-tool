@@ -141,4 +141,29 @@ public class TypingLogic {
         return frequent;
     }
     
+    // Show progress trend of last sessions
+    public static String getProgressTrend() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("--- Progress Trend (Last ").append(sessionQueue.size()).append(" sessions) ---\n");
+
+        SessionResult prev = null;
+        int i = 1;
+        for (SessionResult result : sessionQueue) {
+            String trendWpm = "";
+            String trendAcc = "";
+            if (prev != null) {
+                trendWpm = (result.getWpm() > prev.getWpm()) ? "↑" : (result.getWpm() < prev.getWpm()) ? "↓" : "→";
+                trendAcc = (result.getAccuracy() > prev.getAccuracy()) ? "↑" : (result.getAccuracy() < prev.getAccuracy()) ? "↓" : "→";
+            }
+            sb.append(i++)
+              .append(". WPM: ").append(String.format("%.2f", result.getWpm()))
+              .append(" ").append(trendWpm)
+              .append(" | Accuracy: ").append(String.format("%.2f", result.getAccuracy())).append("% ")
+              .append(trendAcc).append("\n");
+            prev = result;
+        }
+        return sb.toString();
+    }
 }
+
+

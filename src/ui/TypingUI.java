@@ -377,13 +377,17 @@ public class TypingUI extends javax.swing.JFrame {
 }
 
 
-     // New method to show session history
+    // Show session history + progress trend
     private void showHistory() {
         resultArea.append("\n--- Session History ---\n");
         for (SessionResult s : TypingLogic.getSessionHistory()) {
             resultArea.append(s.toString() + "\n");
         }
+
+        // Show progress trend
+        resultArea.append("\n" + TypingLogic.getProgressTrend() + "\n");
     }
+
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
