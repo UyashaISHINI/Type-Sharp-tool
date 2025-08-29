@@ -341,7 +341,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 beginnerBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(beginnerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 160, 160, 60));
+        getContentPane().add(beginnerBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1150, 160, 160, 60));
 
         advancedBtn.setBackground(new java.awt.Color(102, 102, 255));
         advancedBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -354,7 +354,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 advancedBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(advancedBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 300, 160, 60));
+        getContentPane().add(advancedBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1150, 300, 160, 60));
 
         backBtn1.setBackground(new java.awt.Color(70, 100, 180));
         backBtn1.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -366,7 +366,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 backBtn1ActionPerformed(evt);
             }
         });
-        getContentPane().add(backBtn1, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 530, 160, 60));
+        getContentPane().add(backBtn1, new org.netbeans.lib.awtextra.AbsoluteConstraints(1150, 530, 160, 60));
 
         historyBtn.setBackground(new java.awt.Color(70, 130, 180));
         historyBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -378,7 +378,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 historyBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(historyBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 460, 160, 60));
+        getContentPane().add(historyBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1150, 460, 160, 60));
 
         intermediateBtn.setBackground(new java.awt.Color(153, 153, 255));
         intermediateBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -390,7 +390,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 intermediateBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(intermediateBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1120, 230, 160, 60));
+        getContentPane().add(intermediateBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(1150, 230, 160, 60));
 
         resultArea.setEditable(false);
         resultArea.setColumns(35);
@@ -406,7 +406,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         inputArea.setRows(9);
         jScrollPane4.setViewportView(inputArea);
 
-        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 160, -1, -1));
+        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 160, 460, -1));
 
         referenceArea.setEditable(false);
         referenceArea.setColumns(35);
@@ -414,7 +414,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         referenceArea.setRows(9);
         jScrollPane2.setViewportView(referenceArea);
 
-        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, -1, -1));
+        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, 460, -1));
 
         jLabel2.setFont(new java.awt.Font("Perpetua Titling MT", 1, 75)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
