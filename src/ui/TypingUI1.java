@@ -317,7 +317,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 startBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 390, 180, 40));
+        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 390, 180, 40));
 
         finishBtn.setBackground(new java.awt.Color(153, 153, 255));
         finishBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -329,7 +329,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 finishBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 390, 180, 40));
+        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(720, 390, 180, 40));
 
         beginnerBtn.setBackground(new java.awt.Color(204, 204, 255));
         beginnerBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -396,31 +396,37 @@ public class TypingUI1 extends javax.swing.JFrame {
         resultArea.setColumns(35);
         resultArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
         resultArea.setRows(9);
-        resultArea.setBorder(javax.swing.BorderFactory.createEtchedBorder(javax.swing.border.EtchedBorder.RAISED));
+        resultArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Performance Panel", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
         jScrollPane3.setViewportView(resultArea);
 
         getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 450, 1060, 160));
 
         inputArea.setColumns(35);
         inputArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
+        inputArea.setLineWrap(true);
         inputArea.setRows(9);
+        inputArea.setWrapStyleWord(true);
+        inputArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Track", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
         jScrollPane4.setViewportView(inputArea);
 
-        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 160, 460, -1));
+        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 140, 460, -1));
 
         referenceArea.setEditable(false);
         referenceArea.setColumns(35);
         referenceArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
+        referenceArea.setLineWrap(true);
         referenceArea.setRows(9);
+        referenceArea.setWrapStyleWord(true);
+        referenceArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Guide", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
         jScrollPane2.setViewportView(referenceArea);
 
-        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 160, 460, -1));
+        getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 140, 460, -1));
 
         jLabel2.setFont(new java.awt.Font("Perpetua Titling MT", 1, 75)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("TYPE SHARP");
         jLabel2.setToolTipText("");
-        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 40, 560, 120));
+        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 20, 560, 120));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ui/bg.png"))); // NOI18N
         jLabel1.setBorder(new javax.swing.border.MatteBorder(null));
@@ -458,7 +464,7 @@ public class TypingUI1 extends javax.swing.JFrame {
     }//GEN-LAST:event_historyBtnActionPerformed
 
     private void backBtn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backBtn1ActionPerformed
-        // TODO add your handling code here:
+    
     }//GEN-LAST:event_backBtn1ActionPerformed
 
     /**
