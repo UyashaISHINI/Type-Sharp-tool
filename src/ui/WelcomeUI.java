@@ -26,6 +26,15 @@ public class WelcomeUI extends javax.swing.JFrame {
     } else {
         System.err.println("Image not found!");
     }
+     jButton1.addActionListener(evt -> {
+        TypingUI1 typingUI = new TypingUI1(); // open typing UI
+        typingUI.setVisible(true);
+        this.dispose(); // close welcome window
+    });
+
+    jButton2.addActionListener(evt -> {
+        System.exit(0); // quit the tool
+    });
     }
 
     /**

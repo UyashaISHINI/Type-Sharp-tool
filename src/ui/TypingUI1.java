@@ -516,7 +516,13 @@ public class TypingUI1 extends javax.swing.JFrame {
     }//GEN-LAST:event_historyBtnActionPerformed
 
     private void backBtn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backBtn1ActionPerformed
-    
+     // Open Welcome page
+    WelcomeUI welcome = new WelcomeUI();
+    welcome.setVisible(true);
+
+    // Close current TypingUI1 window
+    this.dispose();
+
     }//GEN-LAST:event_backBtn1ActionPerformed
 
     /**
