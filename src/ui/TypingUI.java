@@ -31,12 +31,16 @@ public class TypingUI extends javax.swing.JFrame {
     private String currentLevel = "Default";
     private String currentReference;
     private long startTime;
+    //new
+    private int correctKeystrokes = 0;
+    private int incorrectKeystrokes = 0;
+    
     //store start & end times for each round
     private List<Long[]> roundTimes = new ArrayList<>();
     private Map<Character, Integer> globalMistypedLetters = new HashMap<>();
     private String highestUnlockedLevel = "Beginner";
     
-         private JButton createStyledButton(String text, java.awt.Color bgColor) {
+    private JButton createStyledButton(String text, java.awt.Color bgColor) {
     JButton button = new JButton(text);
     button.setFocusPainted(false); // remove border
     button.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 16));
@@ -64,15 +68,6 @@ public class TypingUI extends javax.swing.JFrame {
         resultArea = new JTextArea(8,40);
         resultArea.setEditable(false);
 
-        // Buttons
-        /*
-        startBtn = new JButton("Start");
-        finishBtn = new JButton("Finish");
-        beginnerBtn = new JButton("Beginner");
-        intermediateBtn = new JButton("Intermediate");
-        advancedBtn = new JButton("Advanced");
-        */
-        
         startBtn = createStyledButton("Start", new java.awt.Color(76, 175, 80));         // Green
         finishBtn = createStyledButton("Finish", new java.awt.Color(244, 67, 54));       // Red
         beginnerBtn = createStyledButton("Beginner", new java.awt.Color(33, 150, 243));  // Blue
@@ -86,38 +81,25 @@ public class TypingUI extends javax.swing.JFrame {
         advancedBtn.setEnabled(false);
         finishBtn.setEnabled(false);
 
-//        JPanel topPanel = new JPanel();
-//        topPanel.add(startBtn);
-//        topPanel.add(finishBtn);
-//        topPanel.add(beginnerBtn);
-//        topPanel.add(intermediateBtn);
-//        topPanel.add(advancedBtn);
-//        topPanel.add(historyBtn); 
-//
-//        add(topPanel, BorderLayout.NORTH);
-//        add(new JScrollPane(referenceArea), BorderLayout.WEST);
-//        add(new JScrollPane(inputArea), BorderLayout.CENTER);
-//        add(new JScrollPane(resultArea), BorderLayout.SOUTH);
+        JPanel topPanel = new JPanel();
+        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
 
-JPanel topPanel = new JPanel();
-topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+        JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        controlPanel.add(startBtn);
+        controlPanel.add(finishBtn);
 
-JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-controlPanel.add(startBtn);
-controlPanel.add(finishBtn);
+        JPanel levelPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        levelPanel.add(beginnerBtn);
+        levelPanel.add(intermediateBtn);
+        levelPanel.add(advancedBtn);
+        levelPanel.add(historyBtn);
 
-JPanel levelPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-levelPanel.add(beginnerBtn);
-levelPanel.add(intermediateBtn);
-levelPanel.add(advancedBtn);
-levelPanel.add(historyBtn);
+        topPanel.add(controlPanel);
+        topPanel.add(levelPanel);
 
-topPanel.add(controlPanel);
-topPanel.add(levelPanel);
-
-add(topPanel, BorderLayout.NORTH);
+        add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(referenceArea), BorderLayout.WEST);
-       add(new JScrollPane(inputArea), BorderLayout.CENTER);
+        add(new JScrollPane(inputArea), BorderLayout.CENTER);
         add(new JScrollPane(resultArea), BorderLayout.SOUTH);
 
 
@@ -202,6 +184,34 @@ add(topPanel, BorderLayout.NORTH);
     String typedText = inputArea.getText().trim();
     long endTime = System.currentTimeMillis(); 
     long elapsed = (endTime - startTime) / 1000;
+    
+    //new
+    // Reset counters for each round
+    correctKeystrokes = 0;
+    incorrectKeystrokes = 0;
+    // Count correct vs incorrect keystrokes
+    int minLength = Math.min(currentReference.length(), typedText.length());
+    for (int i = 0; i < minLength; i++) {
+        char targetChar = currentReference.charAt(i);
+        char typedChar = typedText.charAt(i);
+
+        if (typedChar == targetChar) {
+            correctKeystrokes++;
+        } else {
+            incorrectKeystrokes++;
+        }
+    }
+
+    // Handle missing characters (user typed less than reference)
+    if (typedText.length() < currentReference.length()) {
+        incorrectKeystrokes += (currentReference.length() - typedText.length());
+    }
+
+    // Handle extra characters (user typed more than reference)
+    if (typedText.length() > currentReference.length()) {
+        incorrectKeystrokes += (typedText.length() - currentReference.length());
+    }
+
     // Accuracy and WPM
     double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
     double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
@@ -212,12 +222,12 @@ add(topPanel, BorderLayout.NORTH);
     // Save accuracy for placement regardless of current level
     placementAccuracies.add(acc);
     
-    
-     // push result to queue
-        TypingLogic.recordSession(wpm, acc);
+    //new
+    // push result to queue
+    TypingLogic.recordSession(wpm, acc);
 
-        roundTimes.add(new Long[]{startTime, endTime});
-        placementAccuracies.add(acc);
+    roundTimes.add(new Long[]{startTime, endTime});
+    placementAccuracies.add(acc);
 
     
       // Mistyped letters calculation
@@ -238,8 +248,8 @@ add(topPanel, BorderLayout.NORTH);
 
     // Show round result with start & end time
     resultArea.append(String.format(
-    "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\nStart Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
-    roundCount + 1, currentLevel, acc, wpm, totalMistakes, startTime, endTime, roundMistakesStr, frequentStr
+    "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\n"+"Correct Keystrokes=%d, Incorrect Keystrokes=%d\n"+"Start Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
+    roundCount + 1, currentLevel, acc, wpm, totalMistakes,correctKeystrokes, incorrectKeystrokes, startTime, endTime, roundMistakesStr, frequentStr
     ));  
 
     roundCount++;
@@ -274,38 +284,41 @@ add(topPanel, BorderLayout.NORTH);
     );
     
     List<Double> currentAccuracies;
-if (currentLevel.equals("Default")) {
-    currentAccuracies = placementAccuracies;
-} else {
-    currentAccuracies = levelAccuracies;
-}
+    if (currentLevel.equals("Default")) {
+        currentAccuracies = placementAccuracies;
+    } else {
+        currentAccuracies = levelAccuracies;
+    }
 
-double avgCurrent = TypingLogic.calculateAverageAccuracy(currentAccuracies);
-String assignedLevel = TypingLogic.assignLevel(avg);
+    double avgCurrent = TypingLogic.calculateAverageAccuracy(currentAccuracies);
+    String assignedLevel = TypingLogic.assignLevel(avg);
 
-// Update highestUnlockedLevel if assignedLevel is higher
-if (assignedLevel.equals("Intermediate") && highestUnlockedLevel.equals("Beginner")) {
-    highestUnlockedLevel = "Intermediate";
-} else if (assignedLevel.equals("Advanced")) {
-    highestUnlockedLevel = "Advanced";
-}
+    // Update highestUnlockedLevel if assignedLevel is higher
+    if (assignedLevel.equals("Intermediate") && highestUnlockedLevel.equals("Beginner")) {
+        highestUnlockedLevel = "Intermediate";
+    } else if (assignedLevel.equals("Advanced")) {
+        highestUnlockedLevel = "Advanced";
+    }
 
-// Unlock buttons based on highestUnlockedLevel
-beginnerBtn.setEnabled(true); // always enabled once unlocked
-if (highestUnlockedLevel.equals("Intermediate") || highestUnlockedLevel.equals("Advanced")) {
-    intermediateBtn.setEnabled(true);
-}
-if (highestUnlockedLevel.equals("Advanced")) {
-    advancedBtn.setEnabled(true);
-}
+    // Unlock buttons based on highestUnlockedLevel
+    beginnerBtn.setEnabled(true); // always enabled once unlocked
+    if (highestUnlockedLevel.equals("Intermediate") || highestUnlockedLevel.equals("Advanced")) {
+        intermediateBtn.setEnabled(true);
+    }
+    if (highestUnlockedLevel.equals("Advanced")) {
+        advancedBtn.setEnabled(true);
+    }
+    
+    //new// After placement, disable Start until a level is selected
+    startBtn.setEnabled(false);
 
     // reset for next level
     roundCount = 0;
     placementAccuracies.clear();
     roundTimes.clear();
-}
+    }
 
-}
+    }
      // New method to show session history
     private void showHistory() {
         resultArea.append("\n--- Session History ---\n");
@@ -337,6 +350,8 @@ if (highestUnlockedLevel.equals("Advanced")) {
         roundCount = 0;
         levelAccuracies.clear();
         JOptionPane.showMessageDialog(this, "Now playing: " + level + " Level");
+        //new
+        startBtn.setEnabled(true);
     }
 
     public static void main(String[] args) {
