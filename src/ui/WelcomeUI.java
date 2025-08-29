@@ -62,9 +62,6 @@ public class WelcomeUI extends javax.swing.JFrame {
         getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 290, 410, 80));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ui/images/welcomeui.png"))); // NOI18N
-        jLabel1.setMaximumSize(new java.awt.Dimension(1367, 700));
-        jLabel1.setMinimumSize(new java.awt.Dimension(1367, 700));
-        jLabel1.setPreferredSize(new java.awt.Dimension(1367, 700));
         getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1370, -1));
 
         pack();
