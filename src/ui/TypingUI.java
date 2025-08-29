@@ -3,6 +3,7 @@ package ui;
 import model.LinkedListInput;
 import model.SessionHistory;
 import logic.TypingLogic;
+import logic.SessionResult;
 import java.awt.event.*;
 import javax.swing.*;
 import java.util.List;
@@ -21,7 +22,7 @@ import java.awt.Font;
 public class TypingUI extends javax.swing.JFrame {
 
      private JTextArea referenceArea, inputArea, resultArea;
-    private JButton startBtn, finishBtn, beginnerBtn, intermediateBtn, advancedBtn;
+    private JButton startBtn, finishBtn, historyBtn, beginnerBtn, intermediateBtn, advancedBtn;
 
     private Map<String, List<String>> levelTexts;
     private List<Double> placementAccuracies = new ArrayList<>();
@@ -52,7 +53,7 @@ public class TypingUI extends javax.swing.JFrame {
          
     public TypingUI() {
         setTitle("Typing Practice");
-        setSize(800, 600);
+        setSize(1000, 600);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
@@ -77,7 +78,7 @@ public class TypingUI extends javax.swing.JFrame {
         beginnerBtn = createStyledButton("Beginner", new java.awt.Color(33, 150, 243));  // Blue
         intermediateBtn = createStyledButton("Intermediate", new java.awt.Color(255, 152, 0)); // Orange
         advancedBtn = createStyledButton("Advanced", new java.awt.Color(156, 39, 176));  // Purple
-
+        historyBtn = createStyledButton("Show History", new java.awt.Color(70, 130, 180)); 
         
         // Initially disable level buttons plus finish btn
         beginnerBtn.setEnabled(false);
@@ -85,17 +86,40 @@ public class TypingUI extends javax.swing.JFrame {
         advancedBtn.setEnabled(false);
         finishBtn.setEnabled(false);
 
-        JPanel topPanel = new JPanel();
-        topPanel.add(startBtn);
-        topPanel.add(finishBtn);
-        topPanel.add(beginnerBtn);
-        topPanel.add(intermediateBtn);
-        topPanel.add(advancedBtn);
+//        JPanel topPanel = new JPanel();
+//        topPanel.add(startBtn);
+//        topPanel.add(finishBtn);
+//        topPanel.add(beginnerBtn);
+//        topPanel.add(intermediateBtn);
+//        topPanel.add(advancedBtn);
+//        topPanel.add(historyBtn); 
+//
+//        add(topPanel, BorderLayout.NORTH);
+//        add(new JScrollPane(referenceArea), BorderLayout.WEST);
+//        add(new JScrollPane(inputArea), BorderLayout.CENTER);
+//        add(new JScrollPane(resultArea), BorderLayout.SOUTH);
 
-        add(topPanel, BorderLayout.NORTH);
+JPanel topPanel = new JPanel();
+topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+
+JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+controlPanel.add(startBtn);
+controlPanel.add(finishBtn);
+
+JPanel levelPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+levelPanel.add(beginnerBtn);
+levelPanel.add(intermediateBtn);
+levelPanel.add(advancedBtn);
+levelPanel.add(historyBtn);
+
+topPanel.add(controlPanel);
+topPanel.add(levelPanel);
+
+add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(referenceArea), BorderLayout.WEST);
-        add(new JScrollPane(inputArea), BorderLayout.CENTER);
+       add(new JScrollPane(inputArea), BorderLayout.CENTER);
         add(new JScrollPane(resultArea), BorderLayout.SOUTH);
+
 
         // Sample texts
         levelTexts = new HashMap<>();
@@ -131,10 +155,12 @@ public class TypingUI extends javax.swing.JFrame {
         // Actions
         startBtn.addActionListener(e -> startRound());
         finishBtn.addActionListener(e -> finishRound());
+        historyBtn.addActionListener(e -> showHistory());
         beginnerBtn.addActionListener(e -> selectLevel("Beginner"));
         intermediateBtn.addActionListener(e -> selectLevel("Intermediate"));
         advancedBtn.addActionListener(e -> selectLevel("Advanced"));
-
+        
+        
          // Enable/Disable Finish button based on input
         inputArea.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             private void updateButton() {
@@ -185,6 +211,13 @@ public class TypingUI extends javax.swing.JFrame {
 
     // Save accuracy for placement regardless of current level
     placementAccuracies.add(acc);
+    
+    
+     // push result to queue
+        TypingLogic.recordSession(wpm, acc);
+
+        roundTimes.add(new Long[]{startTime, endTime});
+        placementAccuracies.add(acc);
 
     
       // Mistyped letters calculation
@@ -273,7 +306,13 @@ if (highestUnlockedLevel.equals("Advanced")) {
 }
 
 }
-    
+     // New method to show session history
+    private void showHistory() {
+        resultArea.append("\n--- Session History ---\n");
+        for (SessionResult s : TypingLogic.getSessionHistory()) {
+            resultArea.append(s.toString() + "\n");
+        }
+    }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
