@@ -5,6 +5,7 @@
  */
 package ui;
 
+
 import logic.SessionResult;
 import logic.TypingLogic;
 import java.awt.event.*;
@@ -16,11 +17,15 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.stream.Collectors;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.Dimension;
 import java.awt.Font;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
+import javax.swing.text.StyledDocument;
 /**
  *
  * @author sahanya
@@ -46,6 +51,8 @@ public class TypingUI1 extends javax.swing.JFrame {
     public TypingUI1() {
         initComponents();
         setupLevelTexts();
+       
+
         
 
                 // Initial state
@@ -83,13 +90,15 @@ public class TypingUI1 extends javax.swing.JFrame {
             "They also lay the largest eggs of any bird species.",
             "Its thick atmosphere traps heat in a runaway greenhouse effect."
         ));
+        
         levelTexts.put("Intermediate", Arrays.asList(
-            "Honeybees play a vital role in pollinating flowers and crops, which is essential for food production.",
-            "Water covers about 71% of the Earth's surface, with most of this water found in the oceans.",
-            "Oceans are home to a vast array of marine life and play a critical role in regulating the planet's climate.",
-            "They also provide resources and livelihoods for millions of people.",
-            "A group of dolphins is called a pod."
+            "The scientist carefully recorded each observation in her notebook during the experiment.",
+            "Technology has dramatically changed the way people communicate and access information.",
+            "Volunteers worked together to clean the park and plant new trees along the paths.",
+            "Traveling by train offers a scenic view of the countryside and is environmentally friendly.",
+            "Many cultures celebrate traditional festivals with music, dance, and special foods."
         ));
+
         levelTexts.put("Advanced", Arrays.asList(
             "Max is an energetic dog who loves to play fetch in the park. He runs fast and always brings the ball back with a wagging tail.",
             "Elephants have excellent memories. They can remember the locations of water sources even after many years.",
@@ -101,6 +110,19 @@ public class TypingUI1 extends javax.swing.JFrame {
 
     // ---------------- START ROUND ----------------
     private void startRound() {
+        // Also reset the input text
+        inputArea.setText("");
+        StyledDocument doc = inputArea.getStyledDocument();
+        SimpleAttributeSet defaultAttr = new SimpleAttributeSet();
+        StyleConstants.setForeground(defaultAttr, Color.BLACK);
+
+        // Reset all styles
+        doc.setCharacterAttributes(0, doc.getLength(), defaultAttr, true);
+
+        // Force caret typing color to black
+        inputArea.setCharacterAttributes(defaultAttr, true);
+
+        
         List<String> texts = levelTexts.get(currentLevel);
         if (roundCount >= texts.size()) {
             JOptionPane.showMessageDialog(this, "All tests done for " + currentLevel);
@@ -114,6 +136,8 @@ public class TypingUI1 extends javax.swing.JFrame {
 
         finishBtn.setEnabled(false);
         startBtn.setEnabled(false);
+        
+        inputArea.requestFocus();
     }
 
     // ---------------- FINISH ROUND ----------------
@@ -153,17 +177,12 @@ public class TypingUI1 extends javax.swing.JFrame {
     double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
     double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
 
-    //save round start & end time
-    roundTimes.add(new Long[]{startTime, endTime});
-
-    // Save accuracy for placement regardless of current level
-    placementAccuracies.add(acc);
-    
-    
-    // push result to queue
+   // push result to queue
     TypingLogic.recordSession(wpm, acc);
 
+    //save round start & end time
     roundTimes.add(new Long[]{startTime, endTime});
+    // Save accuracy for placement regardless of current level
     placementAccuracies.add(acc);
 
     
@@ -189,6 +208,7 @@ public class TypingUI1 extends javax.swing.JFrame {
     roundCount + 1, currentLevel, acc, wpm, totalMistakes,correctKeystrokes, incorrectKeystrokes, startTime, endTime, roundMistakesStr, frequentStr
     ));  
 
+    highlightMistakes(currentReference, typedText);
     roundCount++;
     
     // Disable Finish button and enable Start button after round ends
@@ -257,13 +277,49 @@ public class TypingUI1 extends javax.swing.JFrame {
 
     }
     
-     // New method to show session history
+     //highlight wrongly typed letter in red
+    private void highlightMistakes(String reference, String typed) {
+    StyledDocument doc = inputArea.getStyledDocument();
+    SimpleAttributeSet correctStyle = new SimpleAttributeSet();
+    StyleConstants.setForeground(correctStyle, Color.BLACK);
+    SimpleAttributeSet wrongStyle = new SimpleAttributeSet();
+    StyleConstants.setForeground(wrongStyle, Color.RED);
+
+    try {
+        // Reset everything to black first
+        doc.setCharacterAttributes(0, doc.getLength(), correctStyle, true);
+
+        int minLen = Math.min(reference.length(), typed.length());
+
+        for (int i = 0; i < minLen; i++) {
+            if (typed.charAt(i) != reference.charAt(i)) {
+                // Only apply red style for the wrong character
+                doc.setCharacterAttributes(i, 1, wrongStyle, true);
+            }
+        }
+
+        // Highlight missing characters as underscores in red
+        if (typed.length() < reference.length()) {
+            String missing = reference.substring(typed.length()).replaceAll(".", "_");
+            doc.insertString(doc.getLength(), missing, wrongStyle);
+        }
+
+    } catch (javax.swing.text.BadLocationException e) {
+        e.printStackTrace();
+    }
+}
+    
+     // Show session history + progress trend
     private void showHistory() {
         resultArea.append("\n--- Session History ---\n");
         for (SessionResult s : TypingLogic.getSessionHistory()) {
             resultArea.append(s.toString() + "\n");
         }
+
+        // Show progress trend
+        resultArea.append("\n" + TypingLogic.getProgressTrend() + "\n");
     }
+
 
     // ---------------- LEVEL SELECTION ----------------
       private void selectLevel(String level) {
@@ -285,6 +341,8 @@ public class TypingUI1 extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jScrollPane1 = new javax.swing.JScrollPane();
+        inputArea = new javax.swing.JTextPane();
         startBtn = new javax.swing.JButton();
         finishBtn = new javax.swing.JButton();
         beginnerBtn = new javax.swing.JButton();
@@ -294,8 +352,6 @@ public class TypingUI1 extends javax.swing.JFrame {
         intermediateBtn = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
         resultArea = new javax.swing.JTextArea();
-        jScrollPane4 = new javax.swing.JScrollPane();
-        inputArea = new javax.swing.JTextArea();
         jScrollPane2 = new javax.swing.JScrollPane();
         referenceArea = new javax.swing.JTextArea();
         jLabel2 = new javax.swing.JLabel();
@@ -306,6 +362,12 @@ public class TypingUI1 extends javax.swing.JFrame {
         setMinimumSize(new java.awt.Dimension(1375, 715));
         setPreferredSize(new java.awt.Dimension(1367, 702));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        inputArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Track", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
+        inputArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
+        jScrollPane1.setViewportView(inputArea);
+
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 140, 460, 230));
 
         startBtn.setBackground(new java.awt.Color(153, 153, 255));
         startBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -329,7 +391,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 finishBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(720, 390, 180, 40));
+        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 390, 180, 40));
 
         beginnerBtn.setBackground(new java.awt.Color(204, 204, 255));
         beginnerBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -400,16 +462,6 @@ public class TypingUI1 extends javax.swing.JFrame {
         jScrollPane3.setViewportView(resultArea);
 
         getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 450, 1060, 160));
-
-        inputArea.setColumns(35);
-        inputArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
-        inputArea.setLineWrap(true);
-        inputArea.setRows(9);
-        inputArea.setWrapStyleWord(true);
-        inputArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Track", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
-        jScrollPane4.setViewportView(inputArea);
-
-        getContentPane().add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 140, 460, -1));
 
         referenceArea.setEditable(false);
         referenceArea.setColumns(35);
@@ -508,13 +560,13 @@ public class TypingUI1 extends javax.swing.JFrame {
     private javax.swing.JButton beginnerBtn;
     private javax.swing.JButton finishBtn;
     private javax.swing.JButton historyBtn;
-    private javax.swing.JTextArea inputArea;
+    private javax.swing.JTextPane inputArea;
     private javax.swing.JButton intermediateBtn;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JTextArea referenceArea;
     private javax.swing.JTextArea resultArea;
     private javax.swing.JButton startBtn;
