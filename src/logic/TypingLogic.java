@@ -140,30 +140,51 @@ public class TypingLogic {
         }
         return frequent;
     }
-    
-    // Show progress trend of last sessions
-    public static String getProgressTrend() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("--- Progress Trend (Last ").append(sessionQueue.size()).append(" sessions) ---\n");
 
-        SessionResult prev = null;
-        int i = 1;
-        for (SessionResult result : sessionQueue) {
-            String trendWpm = "";
-            String trendAcc = "";
-            if (prev != null) {
-                trendWpm = (result.getWpm() > prev.getWpm()) ? "↑" : (result.getWpm() < prev.getWpm()) ? "↓" : "→";
-                trendAcc = (result.getAccuracy() > prev.getAccuracy()) ? "↑" : (result.getAccuracy() < prev.getAccuracy()) ? "↓" : "→";
-            }
-            sb.append(i++)
-              .append(". WPM: ").append(String.format("%.2f", result.getWpm()))
-              .append(" ").append(trendWpm)
-              .append(" | Accuracy: ").append(String.format("%.2f", result.getAccuracy())).append("% ")
-              .append(trendAcc).append("\n");
-            prev = result;
+// Show trend with meaningful messages
+public static String getProgressTrend() {
+    List<SessionResult> history = getSessionHistory();
+    if (history.isEmpty()) return "No sessions yet.";
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("\n-- Progress Trend (Last ").append(history.size()).append(" sessions) ---\n");
+
+    for (int i = 0; i < history.size(); i++) {
+        SessionResult current = history.get(i);
+
+        if (i == 0) {
+            sb.append((i + 1)).append(". WPM: ").append(String.format("%.2f", current.getWpm()))
+              .append("  | Accuracy: ").append(String.format("%.2f", current.getAccuracy())).append("% ")
+              .append("(Starting Point)").append("\n");
+        } else {
+            SessionResult prev = history.get(i - 1);
+
+            // WPM trend
+            String wpmTrend;
+            if (current.getWpm() > prev.getWpm())
+                wpmTrend = "↑ (Improved speed)";
+            else if (current.getWpm() < prev.getWpm())
+                wpmTrend = "↓ (Slower than before)";
+            else
+                wpmTrend = "→ (No change)";
+
+            // Accuracy trend
+            String accTrend;
+            if (current.getAccuracy() > prev.getAccuracy())
+                accTrend = "↑ (Improved accuracy)";
+            else if (current.getAccuracy() < prev.getAccuracy())
+                accTrend = "↓ (Less accurate)";
+            else
+                accTrend = "→ (Maintained)";
+
+            sb.append((i + 1)).append(". WPM: ").append(String.format("%.2f", current.getWpm()))
+              .append(" ").append(wpmTrend)
+              .append(" | Accuracy: ").append(String.format("%.2f", current.getAccuracy())).append("% ")
+              .append(accTrend).append("\n");
         }
-        return sb.toString();
     }
-}
 
+    return sb.toString();
+}
+}
 
