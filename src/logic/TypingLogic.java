@@ -5,7 +5,23 @@ import java.util.Map;
 
 public class TypingLogic {
     
+    // Queue to hold session results
+    private static Queue<SessionResult> sessionQueue = new LinkedList<>();
 
+    // Record a new session into the queue
+    public static void recordSession(double wpm, double accuracy) {
+        sessionQueue.offer(new SessionResult(wpm, accuracy));
+    }
+
+    // Get full session history
+    public static List<SessionResult> getSessionHistory() {
+        return new ArrayList<>(sessionQueue);
+    }
+
+    // Clear history if needed
+    public static void clearHistory() {
+        sessionQueue.clear();
+    }
     // Word-based accuracy
     public static double calculateAccuracy(String reference, String typed) {
         String[] refWords = reference.trim().split("\\s+");
