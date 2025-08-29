@@ -1,11 +1,11 @@
 package typingtracker;
 
-import ui.TypingUI;
+import ui.WelcomeUI;
 
 public class TypingTracker {
 
     public static void main(String[] args) {
-        TypingUI view = new TypingUI();
+        WelcomeUI view = new WelcomeUI();
         view.setVisible(true);
     }
     
