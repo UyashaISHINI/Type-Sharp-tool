@@ -18,10 +18,17 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.Dimension;
 import java.awt.Font;
+import javax.swing.text.StyledDocument;
+import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
+import java.awt.Color;
+
 
 public class TypingUI extends javax.swing.JFrame {
 
-     private JTextArea referenceArea, inputArea, resultArea;
+    private JTextArea referenceArea, resultArea;
+    //new
+    private JTextPane inputArea;
     private JButton startBtn, finishBtn, historyBtn, beginnerBtn, intermediateBtn, advancedBtn;
 
     private Map<String, List<String>> levelTexts;
@@ -31,6 +38,7 @@ public class TypingUI extends javax.swing.JFrame {
     private String currentLevel = "Default";
     private String currentReference;
     private long startTime;
+    
     //new
     private int correctKeystrokes = 0;
     private int incorrectKeystrokes = 0;
@@ -64,7 +72,8 @@ public class TypingUI extends javax.swing.JFrame {
         // Reference + Input areas
         referenceArea = new JTextArea(4, 40);
         referenceArea.setEditable(false);
-        inputArea = new JTextArea(4, 40);
+        inputArea = new JTextPane();
+        inputArea.setPreferredSize(new Dimension(400, 100));
         resultArea = new JTextArea(8,40);
         resultArea.setEditable(false);
 
@@ -164,6 +173,19 @@ public class TypingUI extends javax.swing.JFrame {
     }
 
     private void startRound() {
+        
+        // Also reset the input text
+        inputArea.setText("");
+        StyledDocument doc = inputArea.getStyledDocument();
+        SimpleAttributeSet defaultAttr = new SimpleAttributeSet();
+        StyleConstants.setForeground(defaultAttr, Color.BLACK);
+
+        // Reset all styles
+        doc.setCharacterAttributes(0, doc.getLength(), defaultAttr, true);
+
+        // Force caret typing color to black
+        inputArea.setCharacterAttributes(defaultAttr, true);
+
         List<String> texts = levelTexts.get(currentLevel);
         if (roundCount >= texts.size()) {
             JOptionPane.showMessageDialog(this, "All tests done for " + currentLevel);
@@ -177,6 +199,8 @@ public class TypingUI extends javax.swing.JFrame {
         // Enable Finish button and disable Start button(when not empty)
         finishBtn.setEnabled(false);
         startBtn.setEnabled(false);
+        
+        inputArea.requestFocus();
     }
 
    
@@ -215,18 +239,14 @@ public class TypingUI extends javax.swing.JFrame {
     // Accuracy and WPM
     double acc = TypingLogic.calculateAccuracy(currentReference, typedText);
     double wpm = TypingLogic.calculateWPM(typedText.split("\\s+").length, elapsed);
-
-    //save round start & end time
-    roundTimes.add(new Long[]{startTime, endTime});
-
-    // Save accuracy for placement regardless of current level
-    placementAccuracies.add(acc);
     
     //new
     // push result to queue
     TypingLogic.recordSession(wpm, acc);
 
+    //save round start & end time
     roundTimes.add(new Long[]{startTime, endTime});
+    // Save accuracy for placement regardless of current level
     placementAccuracies.add(acc);
 
     
@@ -251,6 +271,9 @@ public class TypingUI extends javax.swing.JFrame {
     "Round %d (%s): Accuracy=%.2f%%, WPM=%.2f, Total Mistyped=%d\n"+"Correct Keystrokes=%d, Incorrect Keystrokes=%d\n"+"Start Time: %tT, End Time: %tT\nMistyped letters this round: %s\nFrequently mistyped letters: %s\n\n",
     roundCount + 1, currentLevel, acc, wpm, totalMistakes,correctKeystrokes, incorrectKeystrokes, startTime, endTime, roundMistakesStr, frequentStr
     ));  
+
+    //new
+    highlightMistakes(currentReference, typedText);
 
     roundCount++;
     
@@ -319,6 +342,41 @@ public class TypingUI extends javax.swing.JFrame {
     }
 
     }
+    
+    //new
+    //highlight wrongly typed letter in red
+    private void highlightMistakes(String reference, String typed) {
+    StyledDocument doc = inputArea.getStyledDocument();
+    SimpleAttributeSet correctStyle = new SimpleAttributeSet();
+    StyleConstants.setForeground(correctStyle, Color.BLACK);
+    SimpleAttributeSet wrongStyle = new SimpleAttributeSet();
+    StyleConstants.setForeground(wrongStyle, Color.RED);
+
+    try {
+        // Reset everything to black first
+        doc.setCharacterAttributes(0, doc.getLength(), correctStyle, true);
+
+        int minLen = Math.min(reference.length(), typed.length());
+
+        for (int i = 0; i < minLen; i++) {
+            if (typed.charAt(i) != reference.charAt(i)) {
+                // Only apply red style for the wrong character
+                doc.setCharacterAttributes(i, 1, wrongStyle, true);
+            }
+        }
+
+        // Highlight missing characters as underscores in red
+        if (typed.length() < reference.length()) {
+            String missing = reference.substring(typed.length()).replaceAll(".", "_");
+            doc.insertString(doc.getLength(), missing, wrongStyle);
+        }
+
+    } catch (javax.swing.text.BadLocationException e) {
+        e.printStackTrace();
+    }
+}
+
+
      // New method to show session history
     private void showHistory() {
         resultArea.append("\n--- Session History ---\n");
