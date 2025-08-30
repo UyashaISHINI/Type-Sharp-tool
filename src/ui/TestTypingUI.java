@@ -24,7 +24,7 @@ import javax.swing.text.StyleConstants;
 import java.awt.Color;
 
 
-public class TypingUI extends javax.swing.JFrame {
+public class TestTypingUI extends javax.swing.JFrame {
 
     private JTextArea referenceArea, resultArea;
     //new
@@ -63,7 +63,7 @@ public class TypingUI extends javax.swing.JFrame {
     return button;
     }
          
-    public TypingUI() {
+    public TestTypingUI() {
         setTitle("Typing Practice");
         setSize(1000, 600);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -407,7 +407,7 @@ public class TypingUI extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGap(0, 654, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -426,7 +426,7 @@ public class TypingUI extends javax.swing.JFrame {
     }
 
     public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> new TypingUI().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new TestTypingUI().setVisible(true));
     }
 }
     

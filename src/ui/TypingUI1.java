@@ -1,10 +1,4 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package ui;
-
 
 import logic.SessionResult;
 import logic.TypingLogic;
@@ -26,13 +20,10 @@ import java.awt.Font;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
-/**
- *
- * @author sahanya
- */
+
 public class TypingUI1 extends javax.swing.JFrame {
 
-       // === Logic Variables ===
+       //  Logic Variables 
     private Map<String, List<String>> levelTexts;
     private List<Double> placementAccuracies = new ArrayList<>();
     private List<Double> levelAccuracies = new ArrayList<>();
@@ -52,10 +43,6 @@ public class TypingUI1 extends javax.swing.JFrame {
         initComponents();
         setupLevelTexts();
        
-
-        
-
-                // Initial state
         beginnerBtn.setEnabled(false);
         intermediateBtn.setEnabled(false);
         advancedBtn.setEnabled(false);
@@ -73,7 +60,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         
     }
 
-    // ---------------- LEVEL TEXTS ----------------
+    //  LEVEL TEXTS 
     private void setupLevelTexts() {
         levelTexts = new HashMap<>();
         levelTexts.put("Default", Arrays.asList(
@@ -108,7 +95,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         ));
     }
 
-    // ---------------- START ROUND ----------------
+    // START ROUND 
     private void startRound() {
         // Also reset the input text
         inputArea.setText("");
@@ -140,7 +127,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         inputArea.requestFocus();
     }
 
-    // ---------------- FINISH ROUND ----------------
+    //  FINISH ROUND 
     private void finishRound() {
     String typedText = inputArea.getText().trim();
     long endTime = System.currentTimeMillis(); 
@@ -308,17 +295,6 @@ public class TypingUI1 extends javax.swing.JFrame {
         e.printStackTrace();
     }
 }
-    /*
-     // Show session history + progress trend
-    private void showHistory() {
-        resultArea.append("\n--- Session History ---\n");
-        for (SessionResult s : TypingLogic.getSessionHistory()) {
-            resultArea.append(s.toString() + "\n");
-        }
-
-        // Show progress trend
-        resultArea.append("\n" + TypingLogic.getProgressTrend() + "\n");
-    }*/
     
      private void showAveragePerformance() {
         List<SessionResult> history = TypingLogic.getSessionHistory();
@@ -337,14 +313,14 @@ public class TypingUI1 extends javax.swing.JFrame {
             ));
         }
     }
-      // --- Show history in popup instead of resultArea ---
+      //  Show history in popup instead of resultArea 
     private void showHistoryPopup() {
         String report = TypingLogic.getFullReport();
         JOptionPane.showMessageDialog(this, report, "Session History & Progress", JOptionPane.INFORMATION_MESSAGE);
     }
 
 
-    // ---------------- LEVEL SELECTION ----------------
+    // LEVEL SELECTION 
       private void selectLevel(String level) {
         currentLevel = level;
         roundCount = 0;
