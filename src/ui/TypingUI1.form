@@ -38,7 +38,7 @@
       </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="590" y="140" width="460" height="230"/>
+          <AbsoluteConstraints x="590" y="140" width="460" height="250"/>
         </Constraint>
       </Constraints>
 
@@ -49,7 +49,7 @@
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder justification="2" title="Typing Track">
-                  <Font PropertyName="font" name="Times New Roman" size="14" style="0"/>
+                  <Font PropertyName="font" name="Times New Roman" size="18" style="1"/>
                 </TitledBorder>
               </Border>
             </Property>
@@ -83,7 +83,7 @@
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="150" y="390" width="180" height="40"/>
+          <AbsoluteConstraints x="150" y="400" width="180" height="40"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -110,7 +110,7 @@
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="730" y="390" width="180" height="40"/>
+          <AbsoluteConstraints x="730" y="400" width="180" height="40"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -273,7 +273,7 @@
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder justification="2" title="Performance Panel">
-                  <Font PropertyName="font" name="Times New Roman" size="14" style="0"/>
+                  <Font PropertyName="font" name="Times New Roman" size="18" style="1"/>
                 </TitledBorder>
               </Border>
             </Property>
@@ -306,7 +306,7 @@
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
                 <TitledBorder justification="2" title="Typing Guide">
-                  <Font PropertyName="font" name="Times New Roman" size="14" style="0"/>
+                  <Font PropertyName="font" name="Times New Roman" size="18" style="1"/>
                 </TitledBorder>
               </Border>
             </Property>

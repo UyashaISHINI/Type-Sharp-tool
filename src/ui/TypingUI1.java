@@ -386,11 +386,11 @@ public class TypingUI1 extends javax.swing.JFrame {
         setPreferredSize(new java.awt.Dimension(1367, 702));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        inputArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Track", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
+        inputArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Track", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 1, 18))); // NOI18N
         inputArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
         jScrollPane1.setViewportView(inputArea);
 
-        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 140, 460, 230));
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 140, 460, 250));
 
         startBtn.setBackground(new java.awt.Color(153, 153, 255));
         startBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -402,7 +402,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 startBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 390, 180, 40));
+        getContentPane().add(startBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 400, 180, 40));
 
         finishBtn.setBackground(new java.awt.Color(153, 153, 255));
         finishBtn.setFont(new java.awt.Font("Times New Roman", 1, 14)); // NOI18N
@@ -414,7 +414,7 @@ public class TypingUI1 extends javax.swing.JFrame {
                 finishBtnActionPerformed(evt);
             }
         });
-        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 390, 180, 40));
+        getContentPane().add(finishBtn, new org.netbeans.lib.awtextra.AbsoluteConstraints(730, 400, 180, 40));
 
         beginnerBtn.setBackground(new java.awt.Color(204, 204, 255));
         beginnerBtn.setFont(new java.awt.Font("Times New Roman", 1, 18)); // NOI18N
@@ -481,7 +481,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         resultArea.setColumns(35);
         resultArea.setFont(new java.awt.Font("Times New Roman", 0, 19)); // NOI18N
         resultArea.setRows(9);
-        resultArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Performance Panel", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
+        resultArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Performance Panel", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 1, 18))); // NOI18N
         jScrollPane3.setViewportView(resultArea);
 
         getContentPane().add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 450, 1060, 160));
@@ -492,7 +492,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         referenceArea.setLineWrap(true);
         referenceArea.setRows(9);
         referenceArea.setWrapStyleWord(true);
-        referenceArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Guide", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 0, 14))); // NOI18N
+        referenceArea.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Typing Guide", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Times New Roman", 1, 18))); // NOI18N
         jScrollPane2.setViewportView(referenceArea);
 
         getContentPane().add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 140, 460, -1));
