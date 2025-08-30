@@ -308,7 +308,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         e.printStackTrace();
     }
 }
-    
+    /*
      // Show session history + progress trend
     private void showHistory() {
         resultArea.append("\n--- Session History ---\n");
@@ -318,6 +318,29 @@ public class TypingUI1 extends javax.swing.JFrame {
 
         // Show progress trend
         resultArea.append("\n" + TypingLogic.getProgressTrend() + "\n");
+    }*/
+    
+     private void showAveragePerformance() {
+        List<SessionResult> history = TypingLogic.getSessionHistory();
+        if (!history.isEmpty()) {
+            double avgWpm = history.stream().mapToDouble(SessionResult::getWpm).average().orElse(0.0);
+            double avgAcc = history.stream().mapToDouble(SessionResult::getAccuracy).average().orElse(0.0);
+
+            String feedback;
+            if (avgAcc >= 95) feedback = "Excellent consistency! Keep it up!";
+            else if (avgAcc >= 80) feedback = "Good accuracy, but can improve further.";
+            else feedback = "Work on accuracy, slow down if needed.";
+
+            resultArea.append(String.format(
+                    "\n--- Average of Last %d Sessions ---\nAverage WPM: %.2f\nAverage Accuracy: %.2f%% → %s\n",
+                    history.size(), avgWpm, avgAcc, feedback
+            ));
+        }
+    }
+      // --- Show history in popup instead of resultArea ---
+    private void showHistoryPopup() {
+        String report = TypingLogic.getFullReport();
+        JOptionPane.showMessageDialog(this, report, "Session History & Progress", JOptionPane.INFORMATION_MESSAGE);
     }
 
 
@@ -512,7 +535,8 @@ public class TypingUI1 extends javax.swing.JFrame {
     }//GEN-LAST:event_advancedBtnActionPerformed
 
     private void historyBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_historyBtnActionPerformed
-        showHistory();
+        //showHistory();
+        showHistoryPopup();
     }//GEN-LAST:event_historyBtnActionPerformed
 
     private void backBtn1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backBtn1ActionPerformed
