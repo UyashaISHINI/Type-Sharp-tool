@@ -253,7 +253,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         advancedBtn.setEnabled(true);
     }
     
-    //After placement, disable Start until a level is selected
+    //After placement, disable Start button until a level is selected
     startBtn.setEnabled(false);
 
     // reset for next level
@@ -295,7 +295,7 @@ public class TypingUI1 extends javax.swing.JFrame {
         e.printStackTrace();
     }
 }
-    
+    //average performance in 5 rounds
      private void showAveragePerformance() {
         List<SessionResult> history = TypingLogic.getSessionHistory();
         if (!history.isEmpty()) {
@@ -313,13 +313,13 @@ public class TypingUI1 extends javax.swing.JFrame {
             ));
         }
     }
-      //  Show history in popup instead of resultArea 
+     
+      //  Show history as a popup message instead of the output area 
     private void showHistoryPopup() {
         String report = TypingLogic.getFullReport();
         JOptionPane.showMessageDialog(this, report, "Session History & Progress", JOptionPane.INFORMATION_MESSAGE);
     }
-
-
+    
     // LEVEL SELECTION 
       private void selectLevel(String level) {
         currentLevel = level;
@@ -330,7 +330,6 @@ public class TypingUI1 extends javax.swing.JFrame {
         startBtn.setEnabled(true);
     }
 
-    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -511,7 +510,7 @@ public class TypingUI1 extends javax.swing.JFrame {
     }//GEN-LAST:event_advancedBtnActionPerformed
 
     private void historyBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_historyBtnActionPerformed
-        //showHistory();
+        //showHistory
         showHistoryPopup();
     }//GEN-LAST:event_historyBtnActionPerformed
 
